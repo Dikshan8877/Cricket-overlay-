@@ -3,92 +3,377 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scorer Test</title>
+  <title>Match Score Controller</title>
   <style>
-    body { background: #061224; color: #fff; font-family: Arial, sans-serif; padding: 14px; }
-    .box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-    button { padding: 10px 14px; margin: 4px; border: none; border-radius: 7px; font-weight: bold; cursor: pointer; background: #2563eb; color: #fff; }
-    .g { background: #16a34a; }
-    .y { background: #eab308; color: #000; }
-    input, select { padding: 8px; margin: 4px 0; border-radius: 6px; border: 1px solid #475569; background: #061224; color: #fff; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    body { background: #061224; color: #f8fafc; padding: 10px 10px 80px 10px; font-size: 14px; }
+    .wrap { width: 100%; max-width: 860px; margin: 0 auto; }
+
+    .top-nav {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    a.nbtn, button {
+      padding: 8px 11px; border-radius: 7px; border: none; font-weight: 800; font-size: 12px;
+      cursor: pointer; text-decoration: none; color: #fff; background: #1e293b;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .g { background: #16a34a; color: #fff; }
+    .b { background: #2563eb; color: #fff; }
+    .y { background: #eab308; color: #090d16; }
+    .r { background: #dc2626; color: #fff; }
+    .t { background: #0d9488; color: #fff; }
+    .p { background: #9333ea; color: #fff; }
+    .a { background: #d97706; color: #fff; }
+
+    .score-header {
+      background: linear-gradient(135deg, #071b38, #0f294a); border: 2px solid #38bdf8;
+      border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: center;
+    }
+    .teams-vs { font-size: 17px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; }
+    .toss-line { font-size: 11px; font-weight: 800; color: #fde047; margin-top: 4px; text-transform: uppercase; }
+
+    .live-grid {
+      display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 8px; align-items: center; margin-top: 10px; text-align: left;
+    }
+    @media (max-width: 650px) { .live-grid { grid-template-columns: 1fr; } }
+
+    .box-dark {
+      background: rgba(2, 6, 23, 0.65); border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px;
+    }
+    .bat-row { display: flex; justify-content: space-between; padding: 3px 0; }
+    .bat-row.striker { color: #4ade80; font-weight: 900; }
+
+    .mid-score {
+      text-align: center; background: rgba(250, 204, 21, 0.14);
+      border: 1.5px solid #facc15; border-radius: 10px; padding: 8px;
+    }
+    .big-sc { font-size: 26px; font-weight: 900; color: #fde047; line-height: 1.1; }
+    .sub-ov { font-size: 12px; font-weight: 800; color: #bae6fd; margin-top: 2px; }
+
+    .dots-bar { margin-top: 8px; font-size: 12px; text-align: left; }
+    .bdot {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 24px; height: 24px; padding: 0 5px; border-radius: 50%;
+      background: #0f172a; border: 1px solid #38bdf8; font-weight: 900; font-size: 11px; margin: 2px;
+    }
+    .bdot.b4 { background: #2563eb; }
+    .bdot.b6 { background: #16a34a; }
+    .bdot.bw { background: #dc2626; }
+    .bdot.bex { background: #d97706; }
+
+    .banner-box {
+      display: none; margin-top: 8px; padding: 8px; border-radius: 7px;
+      text-align: center; font-weight: 900; font-size: 13px; color: #fff;
+    }
+
+    .panel {
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .p-ctrl { background: linear-gradient(135deg, #1d4ed8, #4338ca); }
+    .p-ply { background: linear-gradient(135deg, #059669, #047857); }
+    .p-anim { background: #0f172a; border-color: #334155; }
+
+    .p-title { text-align: center; font-weight: 900; font-size: 13px; letter-spacing: 0.6px; margin-bottom: 8px; text-transform: uppercase; }
+    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
+
+    .ex-checks {
+      display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+      background: rgba(0,0,0,0.28); padding: 7px; border-radius: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 800;
+    }
+    .ex-checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+
+    .circle-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .cbtn {
+      padding: 13px 6px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.28);
+      background: rgba(15, 23, 42, 0.75); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer;
+    }
+    .cbtn.c4 { background: #2563eb; }
+    .cbtn.c6 { background: #16a34a; }
+    .cbtn.cw { background: #dc2626; }
+
+    .add-player-row {
+      display: flex; gap: 6px; align-items: center; background: #071326;
+      border: 1px solid #334155; border-radius: 8px; padding: 6px 8px; margin-top: 6px;
+    }
+    .add-player-row input {
+      flex: 1; background: transparent; border: none; color: #fff; font-size: 13px; padding: 4px; outline: none;
+    }
+    .cnt-badge {
+      background: #1e293b; border: 1px solid #475569; color: #e2e8f0;
+      padding: 6px 9px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+    input[type="text"], select {
+      width: 100%; padding: 8px; border-radius: 7px; border: 1px solid #334155;
+      background: #061224; color: #fff; font-size: 13px; margin-top: 4px;
+    }
+    .lbl { font-size: 11px; color: #cbd5e1; font-weight: 700; display: block; margin-top: 6px; }
+    .status-line { font-size: 11px; color: #fde047; margin-top: 6px; text-align: center; }
+
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
+      z-index: 999; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 440px; background: #065f46; border: 2px solid #34d399;
+      border-radius: 12px; padding: 16px;
+    }
+    .m-team-lbl { text-align: center; font-size: 15px; font-weight: 900; color: #fde047; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2 id="title">0 - 0 (0.0)</h2>
-    <div id="players">Striker: Batter 1 | Non-Striker: Batter 2 | Bowler: Bowler 1</div>
-    <div id="status" style="color:#fde047;margin-top:6px;">JS Ready</div>
-  </div>
-
-  <div class="box">
-    <button type="button" class="g" onclick="addRun(1)">+1 Run</button>
-    <button type="button" class="g" onclick="addRun(4)">+4 Runs</button>
-    <button type="button" class="g" onclick="addRun(6)">+6 Runs</button>
-    <button type="button" class="y" onclick="resetMatch()">Reset</button>
-  </div>
-
-  <div class="box">
-    <input type="text" id="pname" placeholder="Player name" />
-    <button type="button" class="y" onclick="addPlayer()">Add Player</button>
-    <div>
-      <select id="pselect" onchange="setStriker(this.value)"></select>
+<div class="wrap">
+  <div class="top-nav">
+    <strong style="color:#38bdf8;">CONTROLLER</strong>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a class="nbtn" href="tournament.html">Matches</a>
+      <a class="nbtn" href="index.html">Tournaments</a>
+      <a class="nbtn y" href="overlay.html">Overlay</a>
+      <button type="button" class="t" onclick="copyOvLink()">Copy Link</button>
     </div>
   </div>
 
-  <script>
-    var runs = 0;
-    var balls = 0;
-    var squad = ["Batter 1", "Batter 2", "Bowler 1"];
-    var striker = "Batter 1";
+  <div class="score-header" id="scoreHeaderCard">
+    <div class="teams-vs"><span id="h-t1">ALAULI</span> VS <span id="h-t2">MEGHAUNA</span></div>
+    <div class="toss-line" id="h-toss">MEGHAUNA WON THE TOSS AND OPTED TO BAT FIRST</div>
 
-    function updateView(msg) {
-      var ov = Math.floor(balls / 6) + "." + (balls % 6);
-      document.getElementById("title").textContent = runs + " - 0 (" + ov + ")";
-      document.getElementById("players").textContent = "Striker: " + striker + " | Squad: " + squad.join(", ");
-      if (msg) document.getElementById("status").textContent = msg;
+    <div class="live-grid">
+      <div class="box-dark">
+        <div class="bat-row striker">
+          <span>▸ <span id="h-s1">Batter 1</span> *</span>
+          <strong id="h-s1rb">0 (0)</strong>
+        </div>
+        <div class="bat-row">
+          <span><span id="h-s2">Batter 2</span></span>
+          <strong id="h-s2rb">0 (0)</strong>
+        </div>
+      </div>
 
-      var sel = document.getElementById("pselect");
-      sel.innerHTML = "";
-      for (var i = 0; i < squad.length; i++) {
-        var opt = document.createElement("option");
-        opt.value = squad[i];
-        opt.textContent = squad[i];
-        if (squad[i] === striker) opt.selected = true;
-        sel.appendChild(opt);
-      }
+      <div class="mid-score">
+        <div class="big-sc" id="h-score">0 - 0</div>
+        <div class="sub-ov"><span id="h-over">0.0</span>/<span id="h-maxOv">10</span> OVR</div>
+      </div>
+
+      <div class="box-dark">
+        <div style="font-size:10px;color:#93c5fd;font-weight:800;">BOWLER</div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;font-weight:900;">
+          <span id="h-bo">Bowler 1</span>
+          <span id="h-bowrk">0 - 0 (0.0)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dots-bar">
+      <strong>THIS OVER:</strong> <span id="h-dots"></span>
+    </div>
+    <div class="banner-box" id="h-ban"></div>
+    <div class="status-line" id="h-status">Ready</div>
+  </div>
+
+  <div class="panel p-ctrl">
+    <div class="p-title">Score Controller</div>
+
+    <div class="top-actions">
+      <button type="button" class="y" onclick="clearBan()">Default</button>
+      <button type="button" class="a" onclick="openInningModal()">Start 1st Inning</button>
+      <button type="button" class="t" onclick="swapBatters()">Swap Batter</button>
+      <button type="button" class="r" onclick="retireBat()">Retire Batter</button>
+      <button type="button" class="p" onclick="undoLast()">Undo</button>
+    </div>
+
+    <div class="ex-checks">
+      <label><input type="checkbox" id="c-wd" /> Wide (+1)</label>
+      <label><input type="checkbox" id="c-nb" /> No Ball (+1)</label>
+      <label><input type="checkbox" id="c-b" /> Byes</label>
+      <label><input type="checkbox" id="c-lb" /> Leg Byes</label>
+      <label><input type="checkbox" id="c-w" /> Wicket</label>
+    </div>
+
+    <div class="circle-pad">
+      <button type="button" class="cbtn" onclick="hitBall(0)">0</button>
+      <button type="button" class="cbtn" onclick="hitBall(1)">1</button>
+      <button type="button" class="cbtn" onclick="hitBall(2)">2</button>
+      <button type="button" class="cbtn" onclick="hitBall(3)">3</button>
+      <button type="button" class="cbtn c4" onclick="hitBall(4)">4</button>
+      <button type="button" class="cbtn" onclick="hitBall(5)">5</button>
+      <button type="button" class="cbtn c6" onclick="hitBall(6)">6</button>
+      <button type="button" class="cbtn cw" onclick="hitWicket()">W</button>
+    </div>
+  </div>
+
+  <div class="panel p-ply">
+    <div class="p-title">Player Management</div>
+
+    <div class="add-player-row">
+      <input type="text" id="p-in1" placeholder="ADD PLAYER TO TEAM 1" onkeydown="if(event.key==='Enter')addPly(1)" />
+      <button type="button" class="y" onclick="addPly(1)">+ Add</button>
+      <span class="cnt-badge" id="p-cnt1">Players (0)</span>
+    </div>
+
+    <div class="add-player-row">
+      <input type="text" id="p-in2" placeholder="ADD PLAYER TO TEAM 2" onkeydown="if(event.key==='Enter')addPly(2)" />
+      <button type="button" class="y" onclick="addPly(2)">+ Add</button>
+      <span class="cnt-badge" id="p-cnt2">Players (0)</span>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <span class="lbl">Striker</span>
+        <select id="sel-striker" onchange="setSlot('s1', this.value)"></select>
+      </div>
+      <div>
+        <span class="lbl">Non-Striker</span>
+        <select id="sel-nonstriker" onchange="setSlot('s2', this.value)"></select>
+      </div>
+      <div>
+        <span class="lbl">Bowler</span>
+        <select id="sel-bowler" onchange="setSlot('bo', this.value)"></select>
+      </div>
+      <div>
+        <span class="lbl">Live Room Code (English A-Z, 0-9)</span>
+        <input type="text" id="p-room" onchange="setRoom(this.value)" />
+      </div>
+    </div>
+  </div>
+
+  <div class="panel p-anim">
+    <div class="p-title">Animations & Decision</div>
+    <div class="top-actions">
+      <button type="button" class="g" onclick="triggerBan('FREE HIT!', '#16a34a')">FREE HIT</button>
+      <button type="button" class="a" onclick="triggerBan('HAT-TRICK BALL!', '#d97706')">HAT-TRICK BALL</button>
+      <button type="button" class="b" onclick="triggerBan('FOUR! 4 RUNS', '#2563eb')">FOUR</button>
+      <button type="button" class="g" onclick="triggerBan('MAXIMUM! SIX!', '#15803d')">SIX</button>
+      <button type="button" class="r" onclick="triggerBan('WICKET!', '#dc2626')">WICKET</button>
+      <button type="button" onclick="clearBan()">STOP</button>
+    </div>
+    <div class="top-actions" style="margin-bottom:0;">
+      <button type="button" class="a" onclick="triggerBan('DECISION PENDING', '#b45309')">PENDING</button>
+      <button type="button" class="r" onclick="triggerBan('OUT', '#dc2626')">OUT</button>
+      <button type="button" class="g" onclick="triggerBan('NOT OUT', '#16a34a')">NOT OUT</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="inningModal">
+  <div class="modal-card">
+    <div class="m-team-lbl" id="m-batLbl">Batting Team</div>
+    <span class="lbl">Striker</span>
+    <input type="text" id="m-s1" list="dl-bat" placeholder="Enter or select Striker" />
+    <span class="lbl">Non-Striker</span>
+    <input type="text" id="m-s2" list="dl-bat" placeholder="Enter or select Non-Striker" />
+
+    <div class="m-team-lbl" id="m-bowlLbl">Bowling Team</div>
+    <span class="lbl">Bowler</span>
+    <input type="text" id="m-bo" list="dl-bowl" placeholder="Enter or select Bowler" />
+
+    <datalist id="dl-bat"></datalist>
+    <datalist id="dl-bowl"></datalist>
+
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;">
+      <button type="button" class="g" onclick="confirmInningStart()">Start 1st Inning</button>
+      <button type="button" class="r" onclick="closeInningModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var KEY = "cricket_multi_page_v1";
+var CLOUD = "https://keyvalue.immanuel.co/api/KeyVal";
+var BASE = "https://dikshan8877.github.io/Cricket-overlay-/overlay.html";
+var hist = [], banText = "", banBg = "#dc2626";
+
+var d = {
+  roomCode: "CRICKET2026", overlayTheme: "classic", oversLimit: 10,
+  teamA: "ALAULI", teamB: "MEGHAUNA",
+  tossText: "MEGHAUNA WON THE TOSS AND OPTED TO BAT FIRST",
+  batTeam: "MEGHAUNA", bowlTeam: "ALAULI",
+  runs: 0, wickets: 0, balls: 0, extras: 0,
+  striker: "Batter 1", nonStriker: "Batter 2", bowler: "Bowler 1",
+  batters: [
+    { name: "Batter 1", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" },
+    { name: "Batter 2", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }
+  ],
+  bowlers: [{ name: "Bowler 1", balls: 0, r: 0, w: 0, m: 0 }],
+  thisOver: [], teams: {}
+};
+
+try {
+  var raw = localStorage.getItem(KEY);
+  if (raw) {
+    var p = JSON.parse(raw);
+    if (p && typeof p === "object") {
+      for (var k in d) if (p[k] !== undefined && p[k] !== null) d[k] = p[k];
     }
+  }
+} catch (e) {}
 
-    function addRun(r) {
-      runs += r;
-      balls += 1;
-      updateView("Added " + r + " run(s)");
-    }
+function cleanRoom(s) {
+  return String(s || "").replace(/[^a-zA-Z0-9_-]/g, "").toUpperCase() || "CRICKET2026";
+}
+d.roomCode = cleanRoom(d.roomCode);
+if (!d.teams || typeof d.teams !== "object" || Array.isArray(d.teams)) d.teams = {};
+if (!Array.isArray(d.batters) || d.batters.length < 2) {
+  d.batters = [
+    { name: "Batter 1", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" },
+    { name: "Batter 2", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }
+  ];
+}
+if (!Array.isArray(d.bowlers) || d.bowlers.length < 1) {
+  d.bowlers = [{ name: "Bowler 1", balls: 0, r: 0, w: 0, m: 0 }];
+}
+if (!Array.isArray(d.thisOver)) d.thisOver = [];
 
-    function addPlayer() {
-      var inp = document.getElementById("pname");
-      var name = inp.value.trim();
-      if (!name) {
-        updateView("Please enter a player name");
-        return;
-      }
-      squad.push(name);
-      striker = name;
-      inp.value = "";
-      updateView("Added player: " + name);
-    }
+function fmtOv(b) { return Math.floor((Number(b) || 0) / 6) + "." + ((Number(b) || 0) % 6); }
 
-    function setStriker(name) {
-      striker = name;
-      updateView("Striker set to: " + name);
-    }
+function getSq(team) {
+  var t = d.teams[team];
+  if (!t) return [];
+  return Array.isArray(t) ? t : (Array.isArray(t.players) ? t.players : []);
+}
 
-    function resetMatch() {
-      runs = 0;
-      balls = 0;
-      updateView("Match reset");
-    }
+function getBo() {
+  for (var i = 0; i < d.bowlers.length; i++) if (d.bowlers[i].name === d.bowler) return d.bowlers[i];
+  var o = { name: d.bowler || "Bowler 1", balls: 0, r: 0, w: 0, m: 0 };
+  d.bowlers.push(o);
+  return o;
+}
 
-    updateView("Loaded successfully");
-  </script>
-</body>
-</html>
+function syncCloud() {
+  try {
+    var s1 = d.batters[0], s2 = d.batters[1], bo = getBo();
+    var pkt = {
+      batTeam: d.batTeam, bowlTeam: d.bowlTeam, runs: d.runs, wickets: d.wickets, balls: d.balls,
+      overlayTheme: d.overlayTheme || "classic", banner: banText, bannerBg: banBg,
+      s1Name: s1.name, s1R: s1.r, s1B: s1.b, s2Name: s2.name, s2R: s2.r, s2B: s2.b,
+      boName: bo.name, boW: bo.w, boR: bo.r, boBalls: bo.balls
+    };
+    fetch(CLOUD + "/UpdateValue/CRK_LIVE_" + cleanRoom(d.roomCode) + "/" + encodeURIComponent(JSON.stringify(pkt)), { method: "POST" }).catch(function(){});
+  } catch (e) {}
+}
+
+function saveAll(msg) {
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+  renderUI(msg);
+  syncCloud();
+}
+
+function fillSelect(id, list, cur) {
+  var arr = list.slice();
+  if (cur && arr.indexOf(cur) === -1) arr.unshift(cur);
+  if (!arr.length) arr = [cur || "Player 1"];
+  document.getElementById(id).innerHTML = arr.map(function(nm) {
+    return "<option value=\"" + String(nm).replace(/"/g, "&quot;") + "\"" + (nm === cur ? " selected" : "") + ">" + nm + "</option>";
+  }).join("");
+}
+
+function renderUI(msg) {
+  var s1 = d.batters[0], s2 = d.batters[1], bo = getBo();
+  var sq1 = getSq(d.teamA), sq2 = getSq(d.teamB);
+  var batSq = getSq(d
+  
