@@ -6,7 +6,7 @@
   <title>Broadcast Overlay, Scorecard & Points</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #071310; color: #f3f7f5; padding: 12px 12px 90px 12px; }
+    body { background: #071310; color: #f3f7f5; padding: 12px 12px 96px 12px; }
 
     body.ov-clean { background: transparent !important; padding: 0 !important; }
     body.ov-clean .page-ui { display: none !important; }
@@ -39,13 +39,14 @@
     }
     .card-title { font-size: 13px; font-weight: bold; color: #f59e0b; margin-bottom: 8px; }
 
-    .url-box {
-      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-    }
+    .url-box { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .url-box input {
       flex: 1; min-width: 200px; padding: 8px; border-radius: 6px;
       border: 1px solid #23473d; background: #071310; color: #f59e0b; font-size: 12px;
     }
+
+    .design-grid { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .d-btn.active { outline: 2px solid #fff; transform: scale(1.02); }
 
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
     th, td { padding: 6px 4px; border-bottom: 1px solid #23473d; text-align: right; }
@@ -57,15 +58,56 @@
       padding: 7px 4px; border-bottom: 1px solid #23473d; font-size: 12px; gap: 8px;
     }
 
+    /* Base Overlay Strip */
     .overlay-strip {
       position: fixed; left: 10px; right: 10px; bottom: 10px;
-      background: linear-gradient(90deg, #071310 0%, #122c24 50%, #071310 100%);
-      border: 1px solid #f59e0b; border-left: 6px solid #f59e0b; border-radius: 8px;
-      padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; z-index: 950; font-size: 12px; overflow-x: auto; white-space: nowrap;
+      border-radius: 8px; padding: 8px 12px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; z-index: 950; font-size: 12px; overflow-x: auto; white-space: nowrap;
+      transition: all 0.2s ease;
     }
-    .badge-t { background: #f59e0b; color: #000; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+    .badge-t { font-weight: 800; padding: 3px 8px; border-radius: 4px; }
     .badge-s { font-size: 15px; font-weight: 800; }
+
+    /* Design 1: Classic Gold */
+    .theme-classic {
+      background: linear-gradient(90deg, #071310 0%, #122c24 50%, #071310 100%);
+      border: 1px solid #f59e0b; border-left: 6px solid #f59e0b; color: #f3f7f5;
+    }
+    .theme-classic .badge-t { background: #f59e0b; color: #000; }
+    .theme-classic .strip-bowl { color: #93c5fd; }
+
+    /* Design 2: Neon Stadium */
+    .theme-neon {
+      background: linear-gradient(90deg, #040b14 0%, #091e2c 50%, #040b14 100%);
+      border: 1px solid #00f5d4; border-left: 6px solid #00f5d4; color: #e0fbfc;
+      box-shadow: 0 0 12px rgba(0, 245, 212, 0.25);
+    }
+    .theme-neon .badge-t { background: #00f5d4; color: #041017; }
+    .theme-neon .strip-bowl { color: #72efdd; }
+
+    /* Design 3: IPL Royal */
+    .theme-royal {
+      background: linear-gradient(90deg, #160d36 0%, #2b1661 50%, #160d36 100%);
+      border: 1px solid #fbbf24; border-left: 6px solid #ec4899; color: #ffffff;
+    }
+    .theme-royal .badge-t { background: #ec4899; color: #fff; }
+    .theme-royal .strip-bowl { color: #fde047; }
+
+    /* Design 4: Crimson TV */
+    .theme-crimson {
+      background: linear-gradient(90deg, #1b0709 0%, #450a0a 50%, #1b0709 100%);
+      border: 1px solid #f87171; border-left: 6px solid #ef4444; color: #fff5f5;
+    }
+    .theme-crimson .badge-t { background: #ef4444; color: #fff; }
+    .theme-crimson .strip-bowl { color: #fca5a5; }
+
+    /* Design 5: Glass Light */
+    .theme-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #0f766e; border-left: 6px solid #0d9488; color: #0f172a;
+    }
+    .theme-glass .badge-t { background: #0d9488; color: #fff; }
+    .theme-glass .strip-bowl { color: #1d4ed8; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -82,15 +124,26 @@
       </div>
     </div>
 
-    <!-- CameraFi / OBS Overlay Link Box -->
+    <!-- Room Code + 5 Overlay Designs + CameraFi Link -->
     <div class="card">
-      <div class="card-title"><span>CameraFi Live / OBS Broadcast Overlay Link</span></div>
-      <div class="url-box">
-        <input type="text" id="ovUrlInput" readonly value="https://dikshan8877.github.io/Cricket-overlay-/overlay.html?clean=1" />
-        <button class="b-gold" onclick="copyOverlayLink()">Copy Overlay Link</button>
+      <div class="card-title"><span>Live Room & 5 Overlay Designs</span></div>
+      <div class="url-box" style="margin-bottom:8px;">
+        <label style="font-size:12px;color:#9fb5ad;">Room Code:</label>
+        <input type="text" id="ovRoomInput" style="max-width:150px;" onchange="changeRoom(this.value)" />
+        <span id="ovSyncState" style="font-size:11px;color:#9fb5ad;">Connecting...</span>
       </div>
-      <div style="font-size:11px;color:#9fb5ad;margin-top:6px;">
-        इस लिंक को कॉपी करके CameraFi Live के Web Overlay / Browser Source में पेस्ट करें।
+
+      <div class="design-grid">
+        <button class="d-btn b-gold" id="btn-classic" onclick="pickDesign('classic')">1. Classic Gold</button>
+        <button class="d-btn b-green" id="btn-neon" onclick="pickDesign('neon')">2. Neon Stadium</button>
+        <button class="d-btn b-blue" id="btn-royal" onclick="pickDesign('royal')">3. IPL Royal</button>
+        <button class="d-btn" style="background:#dc2626;" id="btn-crimson" onclick="pickDesign('crimson')">4. Crimson TV</button>
+        <button class="d-btn" style="background:#e2e8f0;color:#0f172a;" id="btn-glass" onclick="pickDesign('glass')">5. Glass Light</button>
+      </div>
+
+      <div class="url-box" style="margin-top:10px;">
+        <input type="text" id="ovUrlInput" readonly />
+        <button class="b-gold" onclick="copyOverlayLink()">Copy CameraFi Link</button>
       </div>
     </div>
 
@@ -133,20 +186,24 @@
   </div>
 
   <!-- Live Broadcast Overlay Strip -->
-  <div class="overlay-strip" id="liveStrip">
+  <div class="overlay-strip theme-classic" id="liveStrip">
     <div style="display:flex;align-items:center;gap:8px;">
       <span class="badge-t" id="strip-team">TEAM A</span>
       <span class="badge-s" id="strip-score">0/0</span>
-      <span style="color:#9fb5ad;" id="strip-over">(0.0)</span>
+      <span class="strip-over" style="opacity:0.8;" id="strip-over">(0.0)</span>
     </div>
     <div id="strip-bat">Batter 1* 0(0) | Batter 2 0(0)</div>
-    <div style="color:#93c5fd;" id="strip-bowl">Bowler 1: 0-0 (0.0)</div>
+    <div class="strip-bowl" id="strip-bowl">Bowler 1: 0-0 (0.0)</div>
   </div>
 
   <script>
     var KEY = "cricket_multi_page_v1";
+    var CLOUD_BASE = "https://keyvalue.immanuel.co/api/KeyVal";
+    var BASE_URL = "https://dikshan8877.github.io/Cricket-overlay-/overlay.html";
 
     var defaultData = {
+      roomCode: "CRICKET2026",
+      overlayTheme: "classic",
       tourney: "PREMIER CRICKET TOURNAMENT",
       stage: "Single Match",
       venue: "Local Ground",
@@ -179,25 +236,50 @@
       history: []
     };
 
+    function getQueryParam(name) {
+      var m = new RegExp("[?&]" + name + "=([^&]+)").exec(window.location.search);
+      return m ? decodeURIComponent(m[1]) : "";
+    }
+
     function loadD() {
+      var obj = JSON.parse(JSON.stringify(defaultData));
       try {
         var raw = localStorage.getItem(KEY);
         if (raw) {
           var p = JSON.parse(raw);
-          for (var k in defaultData) {
-            if (p[k] === undefined) p[k] = JSON.parse(JSON.stringify(defaultData[k]));
+          for (var k in obj) {
+            if (p[k] !== undefined) obj[k] = p[k];
           }
-          return p;
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(defaultData));
+      var qRoom = getQueryParam("room");
+      if (qRoom) obj.roomCode = qRoom.toUpperCase();
+      var qTheme = getQueryParam("theme");
+      if (qTheme) obj.overlayTheme = qTheme;
+      return obj;
     }
 
     var d = loadD();
 
+    function cleanRoomKey(code) {
+      var c = (code || "CRICKET2026").replace(/[^a-zA-Z0-9_-]/g, "").toUpperCase();
+      return "CRK_ROOM_" + (c || "CRICKET2026");
+    }
+
     function saveD() {
       try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
       renderOv();
+    }
+
+    function pickDesign(themeName) {
+      d.overlayTheme = themeName;
+      saveD();
+    }
+
+    function changeRoom(val) {
+      d.roomCode = (val || "CRICKET2026").trim().toUpperCase() || "CRICKET2026";
+      saveD();
+      fetchCloudState();
     }
 
     function fmtOv(b) {
@@ -216,20 +298,28 @@
       document.body.className = on ? "ov-clean" : "";
     }
 
+    function updateShareUrl() {
+      var room = encodeURIComponent(d.roomCode || "CRICKET2026");
+      var theme = encodeURIComponent(d.overlayTheme || "classic");
+      var el = document.getElementById("ovUrlInput");
+      if (el) el.value = BASE_URL + "?room=" + room + "&theme=" + theme + "&clean=1";
+    }
+
     function copyOverlayLink() {
+      updateShareUrl();
       var inp = document.getElementById("ovUrlInput");
       inp.select();
       inp.setSelectionRange(0, 99999);
       try {
         navigator.clipboard.writeText(inp.value);
-        alert("Overlay Link कॉपी हो गया!");
+        alert("CameraFi Overlay Link copy ho gaya!");
       } catch (e) {
         document.execCommand("copy");
-        alert("Overlay Link कॉपी हो गया!");
+        alert("CameraFi Overlay Link copy ho gaya!");
       }
     }
 
-    if (window.location.search.indexOf("clean=1") !== -1) {
+    if (getQueryParam("clean") === "1") {
       toggleCleanOverlay(true);
     }
 
@@ -270,48 +360,80 @@
       });
 
       saveD();
-      alert("मैच का नतीजा Points Table और History में सेव हो गया!");
+      alert("Match result Points Table aur History mein save ho gaya!");
+    }
+
+    function applyThemeClass() {
+      var themes = ["classic", "neon", "royal", "crimson", "glass"];
+      var active = d.overlayTheme || "classic";
+      var strip = document.getElementById("liveStrip");
+      strip.className = "overlay-strip theme-" + active;
+
+      for (var i = 0; i < themes.length; i++) {
+        var b = document.getElementById("btn-" + themes[i]);
+        if (b) b.className = "d-btn" + (themes[i] === active ? " active" : "");
+      }
     }
 
     function renderOv() {
-      d = loadD();
-      document.getElementById("ov-titleMatch").innerText = d.batTeam + " vs " + d.bowlTeam + " (" + d.runs + "/" + d.wickets + ")";
+      applyThemeClass();
+      updateShareUrl();
 
-      var batHtml = "";
-      for (var i = 0; i < d.batters.length; i++) {
-        var b = d.batters[i];
-        batHtml += "<tr><td><strong>" + b.name + "</strong></td><td>" + (b.status || "Not Out") + "</td>" +
-          "<td><strong>" + b.r + "</strong></td><td>" + b.b + "</td><td>" + b.f4 + "</td><td>" + b.f6 + "</td><td>" + calcSR(b.r, b.b) + "</td></tr>";
-      }
-      document.getElementById("ov-batTable").innerHTML = batHtml;
+      var rInp = document.getElementById("ovRoomInput");
+      if (rInp && document.activeElement !== rInp) rInp.value = d.roomCode || "CRICKET2026";
 
-      var bowlHtml = "";
-      for (var j = 0; j < d.bowlers.length; j++) {
-        var bw = d.bowlers[j];
-        bowlHtml += "<tr><td><strong>" + bw.name + "</strong></td><td>" + fmtOv(bw.balls) + "</td><td>" + bw.r + "</td>" +
-          "<td><strong>" + bw.w + "</strong></td><td>" + bw.m + "</td><td>" + calcECO(bw.r, bw.balls) + "</td></tr>";
-      }
-      document.getElementById("ov-bowlTable").innerHTML = bowlHtml;
-      document.getElementById("ov-fowText").innerText = (d.fow && d.fow.length) ? d.fow.join(", ") : "None";
+      var tmEl = document.getElementById("ov-titleMatch");
+      if (tmEl) tmEl.innerText = d.batTeam + " vs " + d.bowlTeam + " (" + d.runs + "/" + d.wickets + ")";
 
-      var ptsHtml = "";
-      var keys = Object.keys(d.points);
-      for (var k = 0; k < keys.length; k++) {
-        var tn = keys[k];
-        var pt = d.points[tn];
-        var rrF = pt.oFor > 0 ? pt.rFor / pt.oFor : 0;
-        var rrA = pt.oAg > 0 ? pt.rAg / pt.oAg : 0;
-        var nrr = (rrF - rrA).toFixed(2);
-        ptsHtml += "<tr><td><strong>" + tn + "</strong></td><td>" + pt.p + "</td><td>" + pt.w + "</td><td>" + pt.l + "</td><td>" + nrr + "</td></tr>";
+      var batEl = document.getElementById("ov-batTable");
+      if (batEl) {
+        var batHtml = "";
+        for (var i = 0; i < d.batters.length; i++) {
+          var b = d.batters[i];
+          batHtml += "<tr><td><strong>" + b.name + "</strong></td><td>" + (b.status || "Not Out") + "</td>" +
+            "<td><strong>" + b.r + "</strong></td><td>" + b.b + "</td><td>" + b.f4 + "</td><td>" + b.f6 + "</td><td>" + calcSR(b.r, b.b) + "</td></tr>";
+        }
+        batEl.innerHTML = batHtml;
       }
-      document.getElementById("ov-ptsTable").innerHTML = ptsHtml || "<tr><td colspan='5' style='text-align:center;color:#9fb5ad;'>No points data yet</td></tr>";
 
-      var hHtml = "";
-      for (var h = d.history.length - 1; h >= 0; h--) {
-        var item = d.history[h];
-        hHtml += "<div class='row-item'><span><strong>" + item.batTeam + "</strong> " + item.runs + "/" + item.wickets + " (" + item.overs + ") vs <strong>" + item.bowlTeam + "</strong></span><span style='color:#f59e0b;'>Won: " + item.winner + "</span></div>";
+      var bowlEl = document.getElementById("ov-bowlTable");
+      if (bowlEl) {
+        var bowlHtml = "";
+        for (var j = 0; j < d.bowlers.length; j++) {
+          var bw = d.bowlers[j];
+          bowlHtml += "<tr><td><strong>" + bw.name + "</strong></td><td>" + fmtOv(bw.balls) + "</td><td>" + bw.r + "</td>" +
+            "<td><strong>" + bw.w + "</strong></td><td>" + bw.m + "</td><td>" + calcECO(bw.r, bw.balls) + "</td></tr>";
+        }
+        bowlEl.innerHTML = bowlHtml;
       }
-      document.getElementById("ov-historyBox").innerHTML = hHtml || "<div style='font-size:12px;color:#9fb5ad;'>No match history yet</div>";
+
+      var fowEl = document.getElementById("ov-fowText");
+      if (fowEl) fowEl.innerText = (d.fow && d.fow.length) ? d.fow.join(", ") : "None";
+
+      var ptsEl = document.getElementById("ov-ptsTable");
+      if (ptsEl) {
+        var ptsHtml = "";
+        var keys = Object.keys(d.points);
+        for (var k = 0; k < keys.length; k++) {
+          var tn = keys[k];
+          var pt = d.points[tn];
+          var rrF = pt.oFor > 0 ? pt.rFor / pt.oFor : 0;
+          var rrA = pt.oAg > 0 ? pt.rAg / pt.oAg : 0;
+          var nrr = (rrF - rrA).toFixed(2);
+          ptsHtml += "<tr><td><strong>" + tn + "</strong></td><td>" + pt.p + "</td><td>" + pt.w + "</td><td>" + pt.l + "</td><td>" + nrr + "</td></tr>";
+        }
+        ptsEl.innerHTML = ptsHtml || "<tr><td colspan='5' style='text-align:center;color:#9fb5ad;'>No points data yet</td></tr>";
+      }
+
+      var histEl = document.getElementById("ov-historyBox");
+      if (histEl) {
+        var hHtml = "";
+        for (var h = d.history.length - 1; h >= 0; h--) {
+          var item = d.history[h];
+          hHtml += "<div class='row-item'><span><strong>" + item.batTeam + "</strong> " + item.runs + "/" + item.wickets + " (" + item.overs + ") vs <strong>" + item.bowlTeam + "</strong></span><span style='color:#f59e0b;'>Won: " + item.winner + "</span></div>";
+        }
+        histEl.innerHTML = hHtml || "<div style='font-size:12px;color:#9fb5ad;'>No match history yet</div>";
+      }
 
       var s1 = d.batters[0] || { name: "Batter 1", r: 0, b: 0 };
       var s2 = d.batters[1] || { name: "Batter 2", r: 0, b: 0 };
@@ -324,8 +446,37 @@
       document.getElementById("strip-bowl").innerText = bo.name + ": " + bo.w + "-" + bo.r + " (" + fmtOv(bo.balls) + ")";
     }
 
+    function fetchCloudState() {
+      var roomKey = cleanRoomKey(d.roomCode);
+      fetch(CLOUD_BASE + "/GetValue/" + roomKey + "?t=" + Date.now())
+        .then(function(res) {
+          if (!res.ok) throw new Error("not found");
+          return res.text();
+        })
+        .then(function(txt) {
+          if (!txt) return;
+          var parsed = JSON.parse(txt);
+          if (parsed && parsed.batTeam !== undefined) {
+            var keepTheme = getQueryParam("theme") || d.overlayTheme;
+            var keepRoom = getQueryParam("room") || d.roomCode;
+            d = parsed;
+            if (keepTheme) d.overlayTheme = keepTheme;
+            if (keepRoom) d.roomCode = keepRoom;
+            try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+            var st = document.getElementById("ovSyncState");
+            if (st) st.innerText = "Live (" + d.roomCode + ")";
+            renderOv();
+          }
+        })
+        .catch(function() {
+          var st = document.getElementById("ovSyncState");
+          if (st) st.innerText = "Local Mode";
+        });
+    }
+
     renderOv();
-    setInterval(renderOv, 1500);
+    fetchCloudState();
+    setInterval(fetchCloudState, 1500);
   </script>
 </body>
 </html>
