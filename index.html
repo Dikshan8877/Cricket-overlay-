@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
@@ -28,10 +28,9 @@
     body {
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 90px;
+      padding-bottom: 88px;
     }
 
-    /* Overlay Only Mode */
     body.overlay-only {
       background: transparent !important;
     }
@@ -47,7 +46,7 @@
       position: fixed;
       top: 10px;
       right: 10px;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.9);
       color: #fff;
       border: 1px solid var(--border);
       padding: 6px 12px;
@@ -63,7 +62,6 @@
       padding: 12px;
     }
 
-    /* Top Header */
     .topbar {
       background: linear-gradient(135deg, #13213c, #0f172a);
       border: 1px solid var(--border);
@@ -88,7 +86,6 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 4px;
-      letter-spacing: 0.5px;
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -99,18 +96,12 @@
       height: 7px;
       background: #fff;
       border-radius: 50%;
-      animation: blink 1.2s infinite;
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.2; }
     }
 
     .tourney-title {
       font-size: 14px;
       color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .toss-text {
@@ -119,7 +110,6 @@
       margin-bottom: 12px;
     }
 
-    /* Score Main Box */
     .score-hero {
       display: flex;
       justify-content: space-between;
@@ -187,26 +177,24 @@
       font-size: 13px;
       font-weight: 600;
       text-align: center;
+      display: none;
     }
 
-    /* Tabs */
     .tabs {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 12px;
-      overflow-x: auto;
     }
 
     .tab-btn {
-      flex: 1;
-      min-width: 100px;
       background: var(--card);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 10px;
+      padding: 10px 6px;
       border-radius: 8px;
-      font-weight: 600;
-      font-size: 13px;
+      font-weight: 700;
+      font-size: 12px;
       cursor: pointer;
     }
 
@@ -223,7 +211,6 @@
       display: block;
     }
 
-    /* Cards & Tables */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -235,7 +222,6 @@
     .card-title {
       font-size: 13px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
       color: var(--muted);
       margin-bottom: 10px;
       display: flex;
@@ -273,7 +259,6 @@
       font-weight: 700;
     }
 
-    /* Recent Balls */
     .balls-row {
       display: flex;
       gap: 8px;
@@ -300,7 +285,6 @@
     .ball-W { background: #b91c1c; border-color: #f87171; color: #fff; }
     .ball-ex { background: #92400e; border-color: #fbbf24; color: #fff; }
 
-    /* Control Panel */
     .control-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -310,17 +294,15 @@
 
     .ctrl-btn {
       padding: 12px 6px;
-      border: none;
+      border: 1px solid var(--border);
       border-radius: 8px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
       color: #fff;
       background: var(--card-2);
-      border: 1px solid var(--border);
     }
 
-    .ctrl-btn:active { transform: scale(0.97); }
     .btn-four { background: #2563eb; }
     .btn-six { background: #059669; }
     .btn-out { background: #dc2626; }
@@ -345,7 +327,7 @@
       color: var(--muted);
     }
 
-    .input-group input, .input-group select {
+    .input-group input {
       background: #0b1220;
       border: 1px solid var(--border);
       color: #fff;
@@ -357,7 +339,7 @@
     .save-btn {
       margin-top: 10px;
       width: 100%;
-      padding: 10px;
+      padding: 11px;
       background: var(--green);
       color: #052e16;
       font-weight: 800;
@@ -366,7 +348,14 @@
       cursor: pointer;
     }
 
-    /* Bottom TV Broadcast Bar */
+    .status-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #34d399;
+      text-align: center;
+      min-height: 18px;
+    }
+
     .tv-overlay {
       position: fixed;
       bottom: 0;
@@ -412,15 +401,14 @@
 </head>
 <body>
 
-  <button class="exit-overlay-btn" onclick="toggleOverlayMode()">Exit Overlay Mode</button>
+  <button class="exit-overlay-btn" id="exitOverlayBtn">Exit Overlay Mode</button>
 
   <div class="container main-app">
-    <!-- Match Header -->
     <div class="topbar">
       <div class="tourney-row">
         <span class="tourney-title" id="ui-tourney">PREMIER CRICKET TOURNAMENT 2026</span>
         <div>
-          <button onclick="toggleOverlayMode()" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:4px 8px;border-radius:5px;font-size:11px;cursor:pointer;margin-right:6px;">TV Overlay View</button>
+          <button id="tvViewBtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:4px 8px;border-radius:5px;font-size:11px;cursor:pointer;margin-right:6px;">TV Overlay View</button>
           <span class="badge-live"><span class="dot"></span> LIVE</span>
         </div>
       </div>
@@ -441,30 +429,21 @@
         </div>
       </div>
 
-      <div class="target-banner" id="ui-target-box" style="display:none;"></div>
+      <div class="target-banner" id="ui-target-box"></div>
     </div>
 
-    <!-- Navigation Tabs -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('live', this)">Live Match</button>
-      <button class="tab-btn" onclick="switchTab('scorecard', this)">Full Scorecard</button>
-      <button class="tab-btn" onclick="switchTab('controls', this)">Scorer Controls</button>
+      <button class="tab-btn active" data-tab="live" id="btn-tab-live">Live Match</button>
+      <button class="tab-btn" data-tab="scorecard" id="btn-tab-scorecard">Full Scorecard</button>
+      <button class="tab-btn" data-tab="controls" id="btn-tab-controls">Scorer Controls</button>
     </div>
 
-    <!-- TAB 1: LIVE MATCH -->
     <div id="tab-live" class="tab-panel active">
       <div class="card">
         <div class="card-title"><span>Batting</span><span>Partnership: <strong id="ui-partnership">0 (0)</strong></span></div>
         <table>
           <thead>
-            <tr>
-              <th>Batter</th>
-              <th>R</th>
-              <th>B</th>
-              <th>4s</th>
-              <th>6s</th>
-              <th>SR</th>
-            </tr>
+            <tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>
           </thead>
           <tbody id="ui-live-batters"></tbody>
         </table>
@@ -474,14 +453,7 @@
         <div class="card-title"><span>Bowling</span><span>Extras: <strong id="ui-extras">0</strong></span></div>
         <table>
           <thead>
-            <tr>
-              <th>Bowler</th>
-              <th>O</th>
-              <th>M</th>
-              <th>R</th>
-              <th>W</th>
-              <th>ECO</th>
-            </tr>
+            <tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr>
           </thead>
           <tbody id="ui-live-bowler"></tbody>
         </table>
@@ -493,20 +465,12 @@
       </div>
     </div>
 
-    <!-- TAB 2: FULL SCORECARD -->
     <div id="tab-scorecard" class="tab-panel">
       <div class="card">
         <div class="card-title"><span>Batting Scorecard</span><span id="sc-total">0/0 (0.0 Ov)</span></div>
         <table>
           <thead>
-            <tr>
-              <th>Batter</th>
-              <th>R</th>
-              <th>B</th>
-              <th>4s</th>
-              <th>6s</th>
-              <th>SR</th>
-            </tr>
+            <tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>
           </thead>
           <tbody id="ui-full-batters"></tbody>
         </table>
@@ -516,21 +480,13 @@
         <div class="card-title"><span>Bowling Figures</span></div>
         <table>
           <thead>
-            <tr>
-              <th>Bowler</th>
-              <th>O</th>
-              <th>M</th>
-              <th>R</th>
-              <th>W</th>
-              <th>ECO</th>
-            </tr>
+            <tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr>
           </thead>
           <tbody id="ui-full-bowlers"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- TAB 3: SCORER CONTROLS -->
     <div id="tab-controls" class="tab-panel">
       <div class="card">
         <div class="card-title"><span>Live Ball Scoring</span><span>Tap to update</span></div>
@@ -544,7 +500,7 @@
           <button class="ctrl-btn btn-extra" onclick="scoreExtra('WD')">WIDE +1</button>
           <button class="ctrl-btn btn-extra" onclick="scoreExtra('NB')">NO BALL +1</button>
           <button class="ctrl-btn btn-out" onclick="wicketFall()">OUT (W)</button>
-          <button class="ctrl-btn btn-util" onclick="swapStrike()">Swap Strike</button>
+          <button class="ctrl-btn btn-util" onclick="swapStrike(true)">Swap Strike</button>
           <button class="ctrl-btn btn-util" onclick="nextBowlerPrompt()">New Bowler</button>
           <button class="ctrl-btn btn-util" onclick="resetMatch()" style="color:#fca5a5;">Reset Match</button>
         </div>
@@ -590,12 +546,12 @@
           <label>Toss Info</label>
           <input type="text" id="in-toss" />
         </div>
-        <button class="save-btn" onclick="saveSettings()">Save & Update Match Info</button>
+        <button class="save-btn" id="saveMatchBtn">Save & Update Match Info</button>
+        <div class="status-msg" id="statusMsg"></div>
       </div>
     </div>
   </div>
 
-  <!-- Bottom TV Broadcast Overlay Bar -->
   <div class="tv-overlay">
     <div style="display:flex;align-items:center;gap:10px;">
       <span class="tv-team" id="tv-team">TEAM 1</span>
@@ -607,7 +563,7 @@
 
   <script>
     const defaultState = {
-      tourney: "PREMIER CRICKET LEAGUE 2026",
+      tourney: "PREMIER CRICKET TOURNAMENT 2026",
       toss: "Team 1 won the toss and elected to bat first",
       team1: "TEAM 1",
       team2: "TEAM 2",
@@ -632,10 +588,24 @@
       recentBalls: []
     };
 
-    let state = JSON.parse(localStorage.getItem("pro_cricket_board_v1")) || JSON.parse(JSON.stringify(defaultState));
+    let state;
+    try {
+      state = JSON.parse(localStorage.getItem("pro_cricket_board_v2")) || JSON.parse(JSON.stringify(defaultState));
+    } catch (e) {
+      state = JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function showStatus(msg) {
+      const el = document.getElementById("statusMsg");
+      if (!el) return;
+      el.textContent = msg;
+      setTimeout(() => { el.textContent = ""; }, 2500);
+    }
 
     function saveState() {
-      localStorage.setItem("pro_cricket_board_v1", JSON.stringify(state));
+      try {
+        localStorage.setItem("pro_cricket_board_v2", JSON.stringify(state));
+      } catch (e) {}
       render();
     }
 
@@ -708,8 +678,8 @@
       if (state.recentBalls.length > 12) state.recentBalls.shift();
 
       const nextName = prompt("नए बल्लेबाज़ का नाम लिखें:", `Batter ${state.batters.length + 1}`);
-      if (nextName) {
-        state.batters.push({ name: nextName, runs: 0, balls: 0, fours: 0, sixes: 0, out: false });
+      if (nextName && nextName.trim()) {
+        state.batters.push({ name: nextName.trim(), runs: 0, balls: 0, fours: 0, sixes: 0, out: false });
         state.strikerIndex = state.batters.length - 1;
       }
 
@@ -726,18 +696,35 @@
 
     function nextBowlerPrompt() {
       const name = prompt("अगले गेंदबाज़ का नाम लिखें:", `Bowler ${state.bowlers.length + 1}`);
-      if (!name) return;
-      const existingIdx = state.bowlers.findIndex(b => b.name.toLowerCase() === name.toLowerCase());
+      if (!name || !name.trim()) return;
+      const cleanName = name.trim();
+      const existingIdx = state.bowlers.findIndex(b => b.name.toLowerCase() === cleanName.toLowerCase());
       if (existingIdx !== -1) {
         state.bowlerIndex = existingIdx;
       } else {
-        state.bowlers.push({ name, balls: 0, maidens: 0, runs: 0, wickets: 0 });
+        state.bowlers.push({ name: cleanName, balls: 0, maidens: 0, runs: 0, wickets: 0 });
         state.bowlerIndex = state.bowlers.length - 1;
       }
       saveState();
     }
 
-    function saveSettings() {
-      state.tourney = document.getElementById("in-tourney").value || state.tourney;
-      state.maxOvers = parseInt(document.getElementById("in-max-overs").value) || 20;
-      state.team1 = document.getElementById("i
+    function switchTabByName(name) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === name);
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.toggle("active", p.id === "tab-" + name);
+      });
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTabByName(btn.dataset.tab));
+      });
+
+      document.getElementById("tvViewBtn").addEventListener("click", () => {
+        document.body.classList.toggle("overlay-only");
+      });
+
+      document.getElementById("exitOverlayBtn").addEventListener("click", () => {
+        document
