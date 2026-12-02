@@ -15,7 +15,7 @@
     }
     .topbar h1 { font-size: 17px; }
     .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
-    a.btn, button.nav-b {
+    a.btn, button.act-b {
       padding: 8px 11px; border-radius: 7px; border: none; font-weight: bold; font-size: 12px;
       text-decoration: none; cursor: pointer; color: #fff; background: #1a3d33;
       display: inline-flex; align-items: center; justify-content: center;
@@ -35,7 +35,15 @@
     .big-score { font-size: 30px; font-weight: 800; color: #f59e0b; }
     .meta { font-size: 12px; color: #9fb5ad; margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 11px; color: #9fb5ad; margin-top: 4px; }
+    select {
+      width: 100%; padding: 8px; margin-top: 2px; border-radius: 6px;
+      border: 1px solid #23473d; background: #071310; color: #fff; font-size: 13px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
     th, td { padding: 6px 4px; border-bottom: 1px solid #23473d; text-align: right; }
     th:first-child, td:first-child { text-align: left; }
     th { color: #9fb5ad; }
@@ -63,27 +71,11 @@
     .pbtn.pex { background: #b45309; }
     .pbtn.putil { background: #334155; font-size: 11px; }
 
-    /* Squad Selection Modal */
-    .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
-      z-index: 999; align-items: center; justify-content: center; padding: 14px;
+    .notice {
+      margin-top: 8px; padding: 8px 10px; border-radius: 7px;
+      background: #2b1d07; border: 1px solid #f59e0b; color: #fde68a; font-size: 12px;
+      display: none;
     }
-    .modal-bg.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 420px; max-height: 82vh; overflow-y: auto;
-      background: #0f241e; border: 1px solid #f59e0b; border-radius: 12px; padding: 14px;
-    }
-    .modal-box h2 { font-size: 15px; color: #f59e0b; margin-bottom: 8px; }
-    .pick-btn {
-      width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px;
-      border-radius: 8px; border: 1px solid #23473d; background: #16332b;
-      color: #fff; font-size: 13px; font-weight: bold; cursor: pointer;
-    }
-    select, input {
-      width: 100%; padding: 8px; margin: 4px 0 10px 0; border-radius: 6px;
-      border: 1px solid #23473d; background: #071310; color: #fff; font-size: 13px;
-    }
-    label { font-size: 11px; color: #9fb5ad; }
   </style>
 </head>
 <body>
@@ -118,9 +110,26 @@
         </div>
       </div>
 
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-        <button class="nav-b b-green" onclick="openOpeningModal()">Select Opening Pair</button>
-        <button class="nav-b b-blue" onclick="openBowlerModal()">Change Bowler</button>
+      <div class="notice" id="sc-alertBox"></div>
+
+      <!-- Direct Squad Dropdowns -->
+      <div class="grid-2">
+        <div>
+          <label>Striker (Squad List)</label>
+          <select id="sel-striker" onchange="changeStriker(this.value)"></select>
+        </div>
+        <div>
+          <label>Non-Striker (Squad List)</label>
+          <select id="sel-nonStriker" onchange="changeNonStriker(this.value)"></select>
+        </div>
+        <div>
+          <label>Bowler (Bowling Squad)</label>
+          <select id="sel-bowler" onchange="changeBowler(this.value)"></select>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:6px;">
+          <button class="act-b b-green" style="flex:1;" onclick="swapBat()">Swap Strike</button>
+          <button class="act-b b-blue" style="flex:1;" onclick="undoBall()">Undo</button>
+        </div>
       </div>
 
       <table>
@@ -163,44 +172,10 @@
     </div>
   </div>
 
-  <!-- 1. OPENING PAIR MODAL -->
-  <div class="modal-bg" id="openingModal">
-    <div class="modal-box">
-      <h2>Opening Pair & Bowler चुनें</h2>
-      <label>Striker (Batting Squad)</label>
-      <select id="op-striker"></select>
-      <label>Non-Striker (Batting Squad)</label>
-      <select id="op-nonStriker"></select>
-      <label>Opening Bowler (Bowling Squad)</label>
-      <select id="op-bowler"></select>
-      <div style="display:flex;gap:8px;margin-top:8px;">
-        <button class="nav-b b-green" style="flex:1;" onclick="confirmOpeningPair()">Confirm</button>
-        <button class="nav-b" onclick="closeAllModals()">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. NEXT BATSMAN MODAL (AFTER WICKET) -->
-  <div class="modal-bg" id="nextBatModal">
-    <div class="modal-box">
-      <h2>आउट! अगला बल्लेबाज़ चुनें (<span id="nb-team"></span>)</h2>
-      <div id="nb-list"></div>
-      <button class="nav-b" style="width:100%;margin-top:6px;" onclick="closeAllModals()">Close</button>
-    </div>
-  </div>
-
-  <!-- 3. NEXT BOWLER MODAL (AFTER OVER COMPLETE) -->
-  <div class="modal-bg" id="nextBowlModal">
-    <div class="modal-box">
-      <h2>अगला गेंदबाज़ चुनें (<span id="nw-team"></span>)</h2>
-      <div id="nw-list"></div>
-      <button class="nav-b" style="width:100%;margin-top:6px;" onclick="closeAllModals()">Close</button>
-    </div>
-  </div>
-
   <script>
     var KEY = "cricket_multi_page_v1";
     var undoList = [];
+    var alertMsg = "";
 
     var defaultData = {
       tourney: "PREMIER CRICKET TOURNAMENT",
@@ -252,11 +227,11 @@
     var d = loadD();
 
     function getBatSquad() {
-      return (d.teams[d.batTeam] && d.teams[d.batTeam].players) ? d.teams[d.batTeam].players : [];
+      return (d.teams && d.teams[d.batTeam] && d.teams[d.batTeam].players) ? d.teams[d.batTeam].players : [];
     }
 
     function getBowlSquad() {
-      return (d.teams[d.bowlTeam] && d.teams[d.bowlTeam].players) ? d.teams[d.bowlTeam].players : [];
+      return (d.teams && d.teams[d.bowlTeam] && d.teams[d.bowlTeam].players) ? d.teams[d.bowlTeam].players : [];
     }
 
     function ensureActivePlayers() {
@@ -288,6 +263,7 @@
     function undoBall() {
       if (!undoList.length) return;
       d = undoList.pop();
+      alertMsg = "";
       saveD();
     }
 
@@ -312,98 +288,35 @@
       return obj;
     }
 
-    function closeAllModals() {
-      document.getElementById("openingModal").className = "modal-bg";
-      document.getElementById("nextBatModal").className = "modal-bg";
-      document.getElementById("nextBowlModal").className = "modal-bg";
-    }
-
-    function openOpeningModal() {
-      var bSq = getBatSquad();
-      var boSq = getBowlSquad();
-      var batOpts = (bSq.length ? bSq : ["Batter 1", "Batter 2"]).map(function(n) {
-        return "<option value=\"" + n.replace(/"/g, "&quot;") + "\">" + n + "</option>";
-      }).join("");
-      var bowlOpts = (boSq.length ? boSq : ["Bowler 1"]).map(function(n) {
-        return "<option value=\"" + n.replace(/"/g, "&quot;") + "\">" + n + "</option>";
-      }).join("");
-
-      document.getElementById("op-striker").innerHTML = batOpts;
-      document.getElementById("op-nonStriker").innerHTML = batOpts;
-      document.getElementById("op-bowler").innerHTML = bowlOpts;
-
-      document.getElementById("op-striker").value = d.batters[0].name;
-      if (d.batters[1]) document.getElementById("op-nonStriker").value = d.batters[1].name;
-      document.getElementById("op-bowler").value = d.bowler;
-
-      document.getElementById("openingModal").className = "modal-bg open";
-    }
-
-    function confirmOpeningPair() {
-      var s = document.getElementById("op-striker").value;
-      var ns = document.getElementById("op-nonStriker").value;
-      var bo = document.getElementById("op-bowler").value;
-      if (s === ns) {
-        alert("Striker और Non-Striker अलग-अलग खिलाड़ी चुनें!");
-        return;
-      }
-      d.batters[0].name = s;
-      d.batters[1].name = ns;
-      d.striker = s;
-      d.nonStriker = ns;
-      d.bowler = bo;
-      getCurrentBowlerObj();
-      closeAllModals();
-      saveD();
-    }
-
-    function openNextBatterModal() {
-      var bSq = getBatSquad();
-      var used = {};
+    function findOrCreateBatter(name) {
       for (var i = 0; i < d.batters.length; i++) {
-        used[d.batters[i].name] = true;
+        if (d.batters[i].name === name) return d.batters[i];
       }
-      var avail = [];
-      for (var j = 0; j < bSq.length; j++) {
-        if (!used[bSq[j]]) avail.push(bSq[j]);
-      }
-      if (!avail.length) avail = bSq.length ? bSq : ["Batter " + (d.batters.length + 1)];
-
-      document.getElementById("nb-team").innerText = d.batTeam;
-      var html = "";
-      for (var k = 0; k < avail.length; k++) {
-        html += "<button class='pick-btn' onclick=\"selectNextBatter('" + avail[k].replace(/'/g, "\\'") + "')\">" + (k + 1) + ". " + avail[k] + "</button>";
-      }
-      document.getElementById("nb-list").innerHTML = html;
-      document.getElementById("nextBatModal").className = "modal-bg open";
+      var nb = { name: name, r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" };
+      d.batters.push(nb);
+      return nb;
     }
 
-    function selectNextBatter(name) {
-      var newObj = { name: name, r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" };
-      d.batters.push(newObj);
-      d.batters[0] = newObj;
+    function changeStriker(name) {
+      var nb = findOrCreateBatter(name);
+      d.batters[0] = nb;
       d.striker = name;
-      closeAllModals();
+      alertMsg = "";
       saveD();
     }
 
-    function openBowlerModal() {
-      var boSq = getBowlSquad();
-      var list = boSq.length ? boSq : ["Bowler 1", "Bowler 2"];
-      document.getElementById("nw-team").innerText = d.bowlTeam;
-      var html = "";
-      for (var i = 0; i < list.length; i++) {
-        var mark = (list[i] === d.bowler) ? " (Current)" : "";
-        html += "<button class='pick-btn' onclick=\"selectNextBowler('" + list[i].replace(/'/g, "\\'") + "')\">" + (i + 1) + ". " + list[i] + mark + "</button>";
-      }
-      document.getElementById("nw-list").innerHTML = html;
-      document.getElementById("nextBowlModal").className = "modal-bg open";
+    function changeNonStriker(name) {
+      var nb = findOrCreateBatter(name);
+      if (d.batters.length < 2) d.batters.push(nb);
+      else d.batters[1] = nb;
+      d.nonStriker = name;
+      saveD();
     }
 
-    function selectNextBowler(name) {
+    function changeBowler(name) {
       d.bowler = name;
       getCurrentBowlerObj();
-      closeAllModals();
+      alertMsg = "";
       saveD();
     }
 
@@ -424,12 +337,13 @@
         d.striker = d.batters[0].name;
         d.nonStriker = d.batters[1].name;
         d.thisOver = [];
-        openBowlerModal();
+        alertMsg = "ओवर पूरा हो गया! कृपया ऊपर Bowler लिस्ट से अगला गेंदबाज़ चुनें।";
       }
     }
 
     function addRun(r) {
       saveUndo();
+      alertMsg = "";
       var s = d.batters[0];
       var b = getCurrentBowlerObj();
 
@@ -486,8 +400,7 @@
       d.fow.push(d.runs + "-" + d.wickets + " (" + s.name + ", " + fmtOv(d.balls) + ")");
       d.thisOver.push("W");
 
-      saveD();
-      openNextBatterModal();
+      alertMsg = "विकेट! कृपया ऊपर Striker लिस्ट से नया बल्लेबाज़ चुनें।";
       if (d.balls > 0 && d.balls % 6 === 0) {
         var tmp = d.batters[0];
         d.batters[0] = d.batters[1];
@@ -495,7 +408,21 @@
         d.striker = d.batters[0].name;
         d.nonStriker = d.batters[1].name;
         d.thisOver = [];
+        alertMsg = "विकेट और ओवर पूरा! कृपया Striker और Bowler लिस्ट से नए खिलाड़ी चुनें।";
       }
+      saveD();
+    }
+
+    function fillDropdown(id, squadList, currentVal) {
+      var list = squadList ? squadList.slice() : [];
+      if (currentVal && list.indexOf(currentVal) === -1) list.unshift(currentVal);
+      if (!list.length) list = [currentVal || "Player 1"];
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        var nm = list[i];
+        html += "<option value=\"" + nm.replace(/"/g, "&quot;") + "\"" + (nm === currentVal ? " selected" : "") + ">" + nm + "</option>";
+      }
+      document.getElementById(id).innerHTML = html;
     }
 
     function renderSc() {
@@ -509,6 +436,14 @@
       document.getElementById("sc-extras").innerText = d.extras;
       document.getElementById("sc-stage").innerText = d.stage;
 
+      var al = document.getElementById("sc-alertBox");
+      if (alertMsg) {
+        al.style.display = "block";
+        al.innerText = alertMsg;
+      } else {
+        al.style.display = "none";
+      }
+
       if (d.target > 0) {
         var need = Math.max(0, d.target - d.runs);
         var rem = Math.max(0, d.oversLimit * 6 - d.balls);
@@ -521,12 +456,16 @@
 
       var s = d.batters[0];
       var ns = d.batters[1] || { name: "Batter 2", r: 0, b: 0, f4: 0, f6: 0 };
+      var bo = getCurrentBowlerObj();
+
+      fillDropdown("sel-striker", getBatSquad(), s.name);
+      fillDropdown("sel-nonStriker", getBatSquad(), ns.name);
+      fillDropdown("sel-bowler", getBowlSquad(), bo.name);
 
       document.getElementById("sc-batters").innerHTML =
         "<tr><td><span class='strike'>" + s.name + " *</span></td><td><strong>" + s.r + "</strong></td><td>" + s.b + "</td><td>" + s.f4 + "</td><td>" + s.f6 + "</td><td>" + calcSR(s.r, s.b) + "</td></tr>" +
         "<tr><td>" + ns.name + "</td><td><strong>" + ns.r + "</strong></td><td>" + ns.b + "</td><td>" + ns.f4 + "</td><td>" + ns.f6 + "</td><td>" + calcSR(ns.r, ns.b) + "</td></tr>";
 
-      var bo = getCurrentBowlerObj();
       document.getElementById("sc-bowler").innerHTML =
         "<tr><td><strong>" + bo.name + "</strong></td><td>" + fmtOv(bo.balls) + "</td><td>" + bo.r + "</td><td><strong>" + bo.w + "</strong></td><td>" + bo.m + "</td><td>" + calcECO(bo.r, bo.balls) + "</td></tr>";
 
@@ -540,4 +479,10 @@
         else if (x === "WD" || x === "NB" || x === "B" || x === "LB") cls += " bex";
         bHtml += "<span class='" + cls + "'>" + x + "</span>";
       }
-      document.getElem
+      document.getElementById("sc-balls").innerHTML = bHtml || "<span style='font-size:12px;color:#9fb5ad;'>No balls in current over</span>";
+    }
+
+    renderSc();
+  </script>
+</body>
+</html>
