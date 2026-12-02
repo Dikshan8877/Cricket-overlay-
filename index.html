@@ -388,7 +388,11 @@
           <div class="batter-row header" style="grid-template-columns: 1fr 44px 36px 44px 36px 52px;">
             <div>BOWLER</div><div>O</div><div>M</div><div>R</div><div>W</div><div>ECON</div>
           </div>
-       <!-- This Over -->
+       <div id="liveBowlerBox"></div>
+        </div>
+      </div>
+
+      <!-- This Over -->
       <div class="this-over" id="thisOverBox">
         <span style="font-size:11px;font-weight:700;color:var(--text-muted);margin-right:4px;">THIS OVER:</span>
       </div>
@@ -401,8 +405,8 @@
         <button class="key-btn" onclick="recordBall(3, 'normal')">3</button>
 
         <button class="key-btn key-4" onclick="recordBall(4, 'normal')">4</button>
-        <button class="key-btn" onclick="recordBall(5, 'normal')">5</button>
         <button class="key-btn key-6" onclick="recordBall(6, 'normal')">6</button>
+        <button class="key-btn" onclick="recordBall(5, 'normal')">5</button>
         <button class="key-btn" onclick="recordBall(7, 'normal')">7</button>
 
         <button class="key-btn key-ex" onclick="openExtraModal('WD')">WD</button>
@@ -782,6 +786,7 @@
         freeHit: false
       };
     }
+
     function startLiveMatch() {
       const s1 = document.getElementById('openStriker').value;
       const s2 = document.getElementById('openNonStriker').value;
@@ -1163,7 +1168,7 @@
         const sr = b.balls ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0';
         return `<div class="batter-row ${isStr ? 'active' : ''}">
           <div>${isStr ? '🏏' : ''}</div><div><b>${b.name}</b></div><div><b>${b.runs}</b></div><div>${b.balls}</div><div>${b.fours}</div><div>${b.sixes}</div><div>${sr}</div>
-        </div>`;
+           </div>`;
       }).join('');
 
       // Bowler
@@ -1242,8 +1247,145 @@
             <div>
               <b>${m.innings[0].batTeamName} vs ${m.innings[0].bowlTeamName}</b>
               <div style="font-size:11px;color:var(--accent-gold);">${m.result}</div>
-              <div style=
-              if (eventLabel && mountId === 'ovLiveMount') {
+              <div style="font-size:10px;color:var(--text-muted);">${m.tournament} • ${m.date}</div>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="viewPastMatch(${i})">SCORECARD</button>
+          </div>
+        `).join('');
+      } else if (tab === 'points') {
+        const table = {};
+        appState.teams.forEach(t => { table[t.name] = { name: t.name, p: 0, w: 0, l: 0, pts: 0, rf: 0, of: 0, ra: 0, oa: 0 }; });
+        appState.history.forEach(m => {
+          if (m.innings.length < 2) return;
+          const i1 = m.innings[0], i2 = m.innings[1];
+          const t1 = table[i1.batTeamName], t2 = table[i2.batTeamName];
+          if (!t1 || !t2) return;
+          t1.p++; t2.p++;
+          t1.rf += i1.runs; t1.of += (i1.legalBalls / 6 || 1);
+          t1.ra += i2.runs; t1.oa += (i2.legalBalls / 6 || 1);
+          t2.rf += i2.runs; t2.of += (i2.legalBalls / 6 || 1);
+          t2.ra += i1.runs; t2.oa += (i1.legalBalls / 6 || 1);
+          if (m.result && m.result.startsWith(t1.name)) { t1.w++; t1.pts += 2; t2.l++; }
+          else if (m.result && m.result.startsWith(t2.name)) { t2.w++; t2.pts += 2; t1.l++; }
+        });
+        const rows = Object.values(table).sort((a, b) => b.pts - a.pts).map(r => {
+          const nrr = r.p ? ((r.rf / r.of) - (r.ra / r.oa)).toFixed(2) : '0.00';
+          return `<tr><td><b>${r.name}</b></td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td><b>${r.pts}</b></td><td>${nrr}</td></tr>`;
+        }).join('');
+        box.innerHTML = `<div class="card-title">TOURNAMENT POINTS TABLE</div>
+          <table><thead><tr><th>TEAM</th><th>M</th><th>W</th><th>L</th><th>PTS</th><th>NRR</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else if (tab === 'leaders') {
+        const stats = Object.entries(computeCareerStats());
+        const topBat = [...stats].sort((a, b) => b[1].runs - a[1].runs).slice(0, 5);
+        const topBowl = [...stats].sort((a, b) => b[1].wkts - a[1].wkts).slice(0, 5);
+        box.innerHTML = `
+          <div class="card-title">MOST RUNS</div>
+          <table><thead><tr><th>PLAYER</th><th>RUNS</th><th>4s/6s</th></tr></thead>
+          <tbody>${topBat.map(([n, s]) => `<tr><td>${n}</td><td><b>${s.runs}</b></td><td>${s.fours}/${s.sixes}</td></tr>`).join('')}</tbody></table>
+          <div class="card-title" style="margin-top:12px;">MOST WICKETS</div>
+          <table><thead><tr><th>PLAYER</th><th>WKTS</th><th>RUNS</th></tr></thead>
+          <tbody>${topBowl.map(([n, s]) => `<tr><td>${n}</td><td><b>${s.wkts}</b></td><td>${s.bowlRuns}</td></tr>`).join('')}</tbody></table>`;
+      }
+    }
+
+    function viewPastMatch(idx) {
+      const m = appState.history[idx];
+      openModal(buildMatchScorecardHTML(m) + `<button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="closeModal()">CLOSE</button>`);
+    }
+
+    /* ================= BACKUP & RESTORE ================= */
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `cricket_scorer_backup_${Date.now()}.json`;
+      a.click();
+    }
+
+    function importBackup(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          appState = JSON.parse(reader.result);
+          saveState();
+          alert('Backup / Match loaded successfully!');
+          nav('home');
+        } catch (e) {
+          alert('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ================= 12 LIVE BROADCAST OVERLAYS ================= */
+    function getOverlaySnapshot() {
+      const m = appState.activeMatch || appState.history[0];
+      if (!m) {
+        return {
+          team: 'IND', opp: 'AUS', score: '148/3', overs: '16.4',
+          s1: 'V. Kohli* 64 (41)', s2: 'H. Pandya 28 (15)',
+          bowler: 'M. Starc 2/31 (3.4)',
+          balls: ['1', '4', '0', '6'],
+          sub: '1ST INNINGS • CRR 8.88'
+        };
+      }
+      const inn = m.innings[m.inningsIndex];
+      const b1 = inn.batters[inn.striker] || { name: 'Batter 1', runs: 0, balls: 0 };
+      const b2 = inn.batters[inn.nonStriker] || { name: 'Batter 2', runs: 0, balls: 0 };
+      const bw = inn.bowlers[inn.currentBowler] || { name: 'Bowler', wickets: 0, runs: 0, balls: 0 };
+      let sub = `CRR ${inn.legalBalls ? (inn.runs / (inn.legalBalls / 6)).toFixed(2) : '0.00'}`;
+      if (m.inningsIndex === 1) {
+        const target = m.innings[0].runs + 1;
+        const need = Math.max(0, target - inn.runs);
+        const rem = Math.max(0, m.maxOvers * 6 - inn.legalBalls);
+        sub = `NEED ${need} OFF ${rem} BALLS`;
+      }
+      return {
+        team: inn.batTeamName.slice(0, 10),
+        opp: inn.bowlTeamName.slice(0, 10),
+        score: `${inn.runs}/${inn.wickets}`,
+        overs: `${Math.floor(inn.legalBalls / 6)}.${inn.legalBalls % 6}`,
+        s1: `${b1.name}* ${b1.runs} (${b1.balls})`,
+        s2: `${b2.name} ${b2.runs} (${b2.balls})`,
+        bowler: `${bw.name} ${bw.wickets}/${bw.runs} (${Math.floor(bw.balls / 6)}.${bw.balls % 6})`,
+        balls: inn.thisOver.map(x => x.label),
+        sub
+      };
+    }
+
+    function renderOverlayHTML(mountId, themeId, eventLabel) {
+      const mount = document.getElementById(mountId);
+      if (!mount) return;
+      mount.className = `ov-wrap theme-${themeId}`;
+      const d = getOverlaySnapshot();
+
+      mount.innerHTML = `
+        <div class="ov-flex">
+          <div class="ov-sec ov-score-box">
+            <div class="ov-row">
+              <span class="ov-team">${d.team}</span>
+              <span class="ov-score">${d.score}</span>
+            </div>
+            <div class="ov-sub">OVERS ${d.overs} • ${d.sub}</div>
+          </div>
+
+          <div class="ov-sec" style="flex:1;">
+            <div class="ov-bat"><span>${d.s1}</span></div>
+            <div class="ov-bat" style="opacity:0.85;"><span>${d.s2}</span></div>
+          </div>
+
+          <div class="ov-sec" style="text-align:right;">
+            <div class="ov-bat" style="justify-content:flex-end;"><span>${d.bowler}</span></div>
+            <div class="ov-balls" style="justify-content:flex-end;">
+              ${d.balls.length ? d.balls.map(b => `<span class="ov-b">${b}</span>`).join('') : '<span class="ov-sub">NEW OVER</span>'}
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (eventLabel && mountId === 'ovLiveMount') {
         const banner = document.getElementById('ovEventBanner');
         banner.innerText = eventLabel;
         banner.classList.add('show');
