@@ -1,1 +1,460 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cricket Scorer Pro & Live Broadcast Overlay Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&family=Teko:wght@500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            turf: {
+              950: '#0a2618',
+              900: '#103b25',
+              800: '#165234',
+              700: '#1e6e46',
+              600: '#258555',
+              100: '#e6f4ec',
+              50: '#f2faf5'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Rajdhani', 'sans-serif'],
+            score: ['Teko', 'sans-serif'],
+            serif: ['Playfair Display', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+    .turf-bg {
+      background-color: #103b25;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.04) 0%, transparent 50%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 24px, transparent 24px, transparent 48px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Broadcast Animations */
+    @keyframes slideUpFade {
+      0% { transform: translateY(40px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes bannerPop {
+      0% { transform: scale(0.5) translateY(30px); opacity: 0; }
+      15% { transform: scale(1.08) translateY(0); opacity: 1; }
+      25% { transform: scale(1) translateY(0); opacity: 1; }
+      85% { transform: scale(1) translateY(0); opacity: 1; }
+      100% { transform: scale(0.9) translateY(-20px); opacity: 0; }
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(250, 204, 21, 0.4); }
+      50% { box-shadow: 0 0 30px rgba(250, 204, 21, 0.9); }
+    }
+    .animate-overlay-in { animation: slideUpFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-event-banner { animation: bannerPop 3.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .shimmer-bar::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 40%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: shimmerSweep 3.5s infinite;
+    }
+    .skew-box { transform: skewX(-14deg); }
+    .unskew-text { transform: skewX(14deg); }
+
+    /* Clean Broadcast Mode */
+    body.clean-broadcast-mode { background: transparent !important; }
+    body.clean-broadcast-mode #app-shell { display: none !important; }
+    body.clean-broadcast-mode #clean-broadcast-root { display: flex !important; }
+
+    /* Stadium Mock Preview Background */
+    .stadium-preview-bg {
+      background:
+        linear-gradient(to top, rgba(6,24,14,0.85) 0%, rgba(10,38,24,0.3) 50%, rgba(14,116,144,0.45) 100%),
+        radial-gradient(ellipse at center bottom, #1f7a44 0%, #114b29 65%, #072614 100%);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen select-none">
+
+  <!-- Toast / Non-Blocking Notification Banner -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+  <!-- Clean Broadcast Output Root (Used when ?overlay=1 or Clean Broadcast Mode is active for OBS / CameraFi / PRISM Live) -->
+  <div id="clean-broadcast-root" class="hidden fixed inset-0 w-screen h-screen flex-col justify-between overflow-hidden z-50">
+    <!-- Floating Exit Pill (Auto-hides on mouse idle so OBS/CameraFi stays 100% clean) -->
+    <div id="clean-mode-toolbar" class="fixed top-3 right-3 z-50 flex items-center gap-2 bg-black/75 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs border border-white/20 transition-opacity duration-300">
+      <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+      <span id="clean-theme-label" class="font-semibold">Overlay #1</span>
+      <select id="clean-bg-select" onchange="setCleanBg(this.value)" class="bg-white/10 text-white rounded px-2 py-0.5 text-xs outline-none border border-white/20">
+        <option value="transparent" class="text-black">Transparent (OBS/PRISM)</option>
+        <option value="#00b140" class="text-black">Chroma Green (#00b140)</option>
+        <option value="#0047bb" class="text-black">Chroma Blue (#0047bb)</option>
+        <option value="stadium" class="text-black">Stadium Preview</option>
+      </select>
+      <button onclick="exitCleanBroadcastMode()" class="bg-rose-600 hover:bg-rose-500 px-2.5 py-0.5 rounded-full font-bold">Exit</button>
+    </div>
+
+    <!-- Event Popup Layer (4, 6, WICKET, FREE HIT, etc.) -->
+    <div id="clean-event-layer" class="fixed inset-0 pointer-events-none flex items-center justify-center z-40"></div>
+
+    <!-- Active Overlay Render Target -->
+    <div id="clean-overlay-canvas" class="w-full h-full relative flex flex-col justify-end"></div>
+  </div>
+
+  <!-- Main Interactive App Shell -->
+  <div id="app-shell" class="max-w-lg md:max-w-4xl mx-auto min-h-screen bg-white shadow-2xl flex flex-col relative">
+    <!-- Dynamic Screen Container -->
+    <div id="screen-root" class="flex-1 flex flex-col"></div>
+  </div>
+
+  <!-- Modal / Action Sheet Backdrop -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-[2px] p-4"></div>
+
+  <!-- Hidden File Input for JSON Restore / Logo Upload -->
+  <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="handleJsonImport(event)" />
+
+  <script>
+    // =========================================================================
+    // 1. STATE MANAGEMENT & LOCALSTORAGE SYNC (REAL-TIME OBS / CAMERAFI / PRISM)
+    // =========================================================================
+    const STORAGE_KEY = 'cricket_scorer_pro_v2';
+
+    const DEFAULT_TEAMS = [
+      {
+        id: 'team_your',
+        name: 'YOUR TEAM',
+        shortName: 'YTM',
+        color: '#103b25',
+        accent: '#facc15',
+        logo: '🏏',
+        captainId: 'yp1',
+        players: Array.from({ length: 11 }, (_, i) => ({
+          id: `yp${i + 1}`,
+          name: `Your Player ${i + 1}`,
+          type: i < 5 ? 'Batsman' : i === 5 ? 'Wicket-Keeper' : i < 8 ? 'All-Rounder' : 'Bowler',
+          inPlayingXI: true,
+          avatar: ''
+        }))
+      },
+      {
+        id: 'team_meghauna',
+        name: 'MEGHAUNA',
+        shortName: 'MGH',
+        color: '#1e3a8a',
+        accent: '#38bdf8',
+        logo: '🦁',
+        captainId: 'op1',
+        players: Array.from({ length: 11 }, (_, i) => ({
+          id: `op${i + 1}`,
+          name: `Opp Player ${i + 1}`,
+          type: i < 5 ? 'Batsman' : i === 5 ? 'Wicket-Keeper' : i < 8 ? 'All-Rounder' : 'Bowler',
+          inPlayingXI: true,
+          avatar: ''
+        }))
+      }
+    ];
+
+    function createEmptyInnings(battingTeamId, bowlingTeamId) {
+      return {
+        battingTeamId,
+        bowlingTeamId,
+        runs: 0,
+        wickets: 0,
+        legalBalls: 0,
+        extras: { b: 0, lb: 0, nb: 0, wd: 0, pen: 0 },
+        batsmen: [], // { id, name, runs, balls, fours, sixes, out, dismissal, bowlerName, fielderName }
+        strikerId: null,
+        nonStrikerId: null,
+        bowlers: [], // { id, name, balls, maidens, runs, wickets, currentOverRuns, currentOverLegalBalls }
+        currentBowlerId: null,
+        thisOver: [], // [{ label, runs, isExtra, isWicket, legal }]
+        oversHistory: [], // [{ overNo, bowlerName, runs, wickets, balls: [] }]
+        fallOfWickets: [], // [{ wicketNo, score, overStr, batsmanName, bowlerName, dismissal }]
+        partnerships: [], // [{ bat1Name, bat2Name, runs, balls }]
+        currentPartnership: { runs: 0, balls: 0 },
+        completed: false
+      };
+    }
+
+    function createSampleActiveMatch() {
+      const inn1 = createEmptyInnings('team_your', 'team_meghauna');
+      inn1.runs = 30;
+      inn1.wickets = 1;
+      inn1.legalBalls = 10; // 1.4 overs
+      inn1.extras = { b: 1, lb: 1, nb: 1, wd: 1, pen: 0 };
+      inn1.batsmen = [
+        { id: 'yp1', name: 'Your Player 1', runs: 18, balls: 5, fours: 1, sixes: 1, out: false, dismissal: 'not out', bowlerName: '', fielderName: '' },
+        { id: 'yp2', name: 'Your Player 2', runs: 8, balls: 6, fours: 0, sixes: 0, out: true, dismissal: 'c Opp Player 6 b Opp Player 2', bowlerName: 'Opp Player 2', fielderName: 'Opp Player 6' },
+        { id: 'yp3', name: 'Your Player 3', runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: 'not out', bowlerName: '', fielderName: '' }
+      ];
+      inn1.strikerId = 'yp1';
+      inn1.nonStrikerId = 'yp3';
+      inn1.bowlers = [
+        { id: 'op1', name: 'Opp Player 1', balls: 6, maidens: 0, runs: 26, wickets: 0, currentOverRuns: 0, currentOverLegalBalls: 0 },
+        { id: 'op2', name: 'Opp Player 2', balls: 4, maidens: 0, runs: 2, wickets: 1, currentOverRuns: 2, currentOverLegalBalls: 4 }
+      ];
+      inn1.currentBowlerId = 'op2';
+      inn1.thisOver = [
+        { label: '1lb', runs: 1, isExtra: true, isWicket: false, legal: true },
+        { label: '1b', runs: 1, isExtra: true, isWicket: false, legal: true },
+        { label: '0nb', runs: 1, isExtra: true, isWicket: false, legal: false },
+        { label: '0wd', runs: 1, isExtra: true, isWicket: false, legal: false },
+        { label: '0', runs: 0, isExtra: false, isWicket: false, legal: true },
+        { label: 'W', runs: 0, isExtra: false, isWicket: true, legal: true }
+      ];
+      inn1.oversHistory = [
+        { overNo: 1, bowlerName: 'Opp Player 1', runs: 26, wickets: 0, balls: ['6', '4', '1', '5', '4', '6'] }
+      ];
+      inn1.fallOfWickets = [
+        { wicketNo: 1, score: '30/1', overStr: '1.4', batsmanName: 'Your Player 2', bowlerName: 'Opp Player 2', dismissal: 'Caught' }
+      ];
+      inn1.partnerships = [
+        { bat1Name: 'Your Player 1', bat2Name: 'Your Player 2', runs: 30, balls: 10 }
+      ];
+      inn1.currentPartnership = { runs: 0, balls: 0 };
+
+      const inn2 = createEmptyInnings('team_meghauna', 'team_your');
+
+      return {
+        id: 'match_demo_1',
+        tournamentName: 'PREMIER CHAMPIONSHIP TROPHY',
+        tournamentStage: 'Single Match',
+        venue: 'Green Park Stadium',
+        matchType: 'Limited Overs Match',
+        overs: 10,
+        tossWonBy: 'team_your',
+        tossDecision: 'Bat',
+        date: '02-DEC-2026 11:05 AM',
+        status: 'LIVE',
+        resultText: 'YOUR TEAM WON THE TOSS AND ELECTED TO BAT FIRST',
+        manOfTheMatch: '',
+        currentInnings: 1, // 1 or 2
+        target: null,
+        innings: [inn1, inn2],
+        undoStack: []
+      };
+    }
+
+    let appState = {
+      teams: JSON.parse(JSON.stringify(DEFAULT_TEAMS)),
+      activeMatch: createSampleActiveMatch(),
+      matchHistory: [],
+      overlayConfig: {
+        themeId: 1,
+        tickerMessage: 'LIVE BROADCAST • WELCOME TO CRICKET SCORER PRO TV • SUBSCRIBE & SHARE',
+        lowerThirdMode: 'SCORE_BUG', // SCORE_BUG, BATTING_CARD, BOWLING_CARD, PARTNERSHIP, SUMMARY_VS
+        showFreeHit: false,
+        cleanBg: 'transparent',
+        lastEvent: null // { id, type: 'FOUR'|'SIX'|'WICKET'|'FREE_HIT'|'DRINKS'|'INNINGS', title, subtitle, ts }
+      }
+    };
+
+    // UI Navigation State
+    let uiState = {
+      screen: 'HOME', // HOME, TEAMS, TEAM_PLAYERS, NEW_MATCH, OPENING_PLAYERS, SCORING, OVER_SUMMARY, HISTORY, FULL_SCORECARD, OVERLAY_STUDIO
+      selectedTeamId: null,
+      historyTab: 'MATCHES', // MATCHES, YOUR_BATTING, YOUR_BOWLING, TOURNAMENTS, ALL_TEAMS
+      selectedHistoryMatchId: null,
+      scorecardTeamTab: 0, // 0 = inn1, 1 = inn2
+      showPartnerships: false,
+      showOversLog: false,
+      selectedTournament: null,
+      tournamentSubTab: 'MATCHES', // MATCHES, STATS, BATSMEN, BOWLERS, POINTS
+      stageFilter: 'ALL STAGES',
+      draftMatch: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+          if (!appState.overlayConfig) {
+            appState.overlayConfig = {
+              themeId: 1,
+              tickerMessage: 'LIVE BROADCAST • CRICKET SCORER PRO',
+              lowerThirdMode: 'SCORE_BUG',
+              showFreeHit: false,
+              cleanBg: 'transparent',
+              lastEvent: null
+            };
+          }
+        } else {
+          appState.matchHistory = [JSON.parse(JSON.stringify(appState.activeMatch))];
+          saveState(false);
+        }
+      } catch (e) {
+        console.error('State load error:', e);
+      }
+    }
+
+    function saveState(rerender = true) {
+      try {
+        // Sync activeMatch into matchHistory so history/stats stay up-to-date live
+        if (appState.activeMatch) {
+          const idx = appState.matchHistory.findIndex(m => m.id === appState.activeMatch.id);
+          const copy = JSON.parse(JSON.stringify(appState.activeMatch));
+          copy.undoStack = []; // Keep history lightweight
+          if (idx >= 0) appState.matchHistory[idx] = copy;
+          else appState.matchHistory.unshift(copy);
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('State save error:', e);
+      }
+      if (rerender) render();
+      updateCleanBroadcastView();
+    }
+
+    // Real-time Cross-Tab Synchronization for OBS Browser Source / Second Screen
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const prevEventId = appState.overlayConfig?.lastEvent?.id;
+          appState = JSON.parse(e.newValue);
+          const newEvent = appState.overlayConfig?.lastEvent;
+          if (newEvent && newEvent.id !== prevEventId) {
+            triggerOverlayAnimation(newEvent);
+          }
+          updateCleanBroadcastView();
+          if (uiState.screen === 'OVERLAY_STUDIO') render();
+        } catch (err) {}
+      }
+    });
+
+    // =========================================================================
+    // 2. HELPER UTILITIES & CRICKET MATH ENGINE
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-700' : 'bg-slate-900';
+      el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-xl text-sm font-medium flex items-center justify-between gap-3 animate-overlay-in border border-white/15`;
+      el.innerHTML = `<span>${msg}</span><i class="fa-solid fa-circle-info opacity-75"></i>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2600);
+    }
+
+    function openModal(html) {
+      const modal = document.getElementById('modal-root');
+      modal.innerHTML = html;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('modal-root');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modal.innerHTML = '';
+    }
+
+    function getTeam(id) {
+      return appState.teams.find(t => t.id === id) || { id, name: 'TEAM', shortName: 'TM', color: '#103b25', accent: '#facc15', logo: '🏏', players: [] };
+    }
+
+    function formatOvers(legalBalls) {
+      const overs = Math.floor(legalBalls / 6);
+      const balls = legalBalls % 6;
+      return `${overs}.${balls}`;
+    }
+
+    function calcRunRate(runs, legalBalls) {
+      if (!legalBalls || legalBalls <= 0) return '0.00';
+      return ((runs / legalBalls) * 6).toFixed(2);
+    }
+
+    function calcStrikeRate(runs, balls) {
+      if (!balls || balls <= 0) return '0.0';
+      return ((runs / balls) * 100).toFixed(1);
+    }
+
+    function calcEconomy(runs, balls) {
+      if (!balls || balls <= 0) return '0.0';
+      return ((runs / balls) * 6).toFixed(1);
+    }
+
+    function getActiveInnings(match = appState.activeMatch) {
+      if (!match) return null;
+      return match.innings[match.currentInnings - 1];
+    }
+
+    function getTotalExtras(inn) {
+      if (!inn || !inn.extras) return 0;
+      return (inn.extras.b || 0) + (inn.extras.lb || 0) + (inn.extras.nb || 0) + (inn.extras.wd || 0) + (inn.extras.pen || 0);
+    }
+
+    // Aggregate Player Career Stats from Match History
+    function getPlayerCareerStats(playerName, formatFilter = 'ALL') {
+      const bat = { points: 0, runs: 0, innings: 0, notOuts: 0, best: 0, bestNotOut: false, balls: 0, fours: 0, sixes: 0, thirties: 0, fifties: 0, hundreds: 0 };
+      const bowl = { points: 0, wickets: 0, innings: 0, balls: 0, runsConceded: 0, maidens: 0, bestW: 0, bestR: 999, threeW: 0, fiveW: 0 };
+
+      appState.matchHistory.forEach(m => {
+        if (formatFilter === 'LIMITED' && m.matchType === 'Test Match') return;
+        if (formatFilter === 'TEST' && m.matchType !== 'Test Match') return;
+
+        m.innings.forEach(inn => {
+          const bRec = inn.batsmen.find(b => b.name.toLowerCase() === playerName.toLowerCase());
+          if (bRec && (bRec.balls > 0 || bRec.out || bRec.runs > 0)) {
+            bat.innings++;
+            bat.runs += bRec.runs;
+            bat.balls += bRec.balls;
+            bat.fours += bRec.fours;
+            bat.sixes += bRec.sixes;
+            if (!bRec.out) bat.notOuts++;
+            if (bRec.runs > bat.best || (bRec.runs === bat.best && !bRec.out)) {
+              bat.best = bRec.runs;
+              bat.bestNotOut = !bRec.out;
+            }
+            if (bRec.runs >= 100) bat.hundreds++;
+            else if (bRec.runs >= 50) bat.fifties++;
+            else if (bRec.runs >= 30) bat.thirties++;
+          }
+
+          const bwRec = inn.bowlers.find(bw => bw.name.toLowerCase() === playerName.toLowerCase());
+          if (bwRec && bwRec.balls > 0) {
+            bowl.innings++;
+            bowl.wickets += bwRec.wickets;
+            bowl.balls += bwRec.balls;
+            bowl.runsConceded += bwRec.runs;
+            bowl.maidens += bwRec.maidens;
+            if (bwRec.wickets > bowl.bestW || (bwRec.wickets === bowl.bestW && bwRec.runs < bowl.bestR)) {
+              bowl.bestW = bwRec.wickets;
+              bowl.bestR = bwRec.runs;
+            }
+            if (bwRec.wickets >= 5) bowl.fiveW++;
+            else if (bwRec.wickets >= 3) bowl.threeW++;
+          }
+        });
+      });
+
+      const dismissals = bat.innings - bat.notOuts;
+      const batAvg = dismissals > 0 ? (bat.runs / dismissals).toFixed(1) : bat.runs.toFixed(1);
+      const batSR = bat.balls > 0 ? ((bat.runs / bat.balls) * 100).toFixed(1) : '0.0';
+      bat.points = bat.runs + (bat.fours * 1) + (bat.sixes * 2) + (bat.fifties * 10) + (bat.hundreds * 25);
+
+      const bowlAvg = bowl.wickets > 0 ? (bowl.runsConceded / bowl.wickets).toFixed(1) : 
