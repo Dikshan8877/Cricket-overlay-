@@ -1,1 +1,342 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Broadcast Overlay, Scorecard & Points</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #071310; color: #f3f7f5; padding: 12px 12px 90px 12px; }
+
+    body.ov-clean { background: transparent !important; padding: 0 !important; }
+    body.ov-clean .page-ui { display: none !important; }
+    body.ov-clean .exit-ov { display: inline-block !important; }
+
+    .exit-ov {
+      display: none;
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 9999;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .topbar {
+      background: #0d6e53;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topbar h1 { font-size: 17px; }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    a.btn, button {
+      padding: 8px 11px;
+      border-radius: 7px;
+      border: none;
+      font-weight: bold;
+      font-size: 12px;
+      text-decoration: none;
+      cursor: pointer;
+      color: #fff;
+      background: #1a3d33;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .b-gold { background: #f59e0b; color: #000; }
+    .b-green { background: #16a34a; }
+    .b-blue { background: #2563eb; }
+
+    .card {
+      background: #0f241e;
+      border: 1px solid #23473d;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 13px; font-weight: bold; color: #f59e0b; margin-bottom: 8px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+    th, td { padding: 6px 4px; border-bottom: 1px solid #23473d; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: #9fb5ad; }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 4px;
+      border-bottom: 1px solid #23473d;
+      font-size: 12px;
+      gap: 8px;
+    }
+
+    /* Broadcast Overlay Strip for CameraFi / Stream */
+    .overlay-strip {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: linear-gradient(90deg, #071310 0%, #122c24 50%, #071310 100%);
+      border: 1px solid #f59e0b;
+      border-left: 6px solid #f59e0b;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 950;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .badge-t { background: #f59e0b; color: #000; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+    .badge-s { font-size: 15px; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <button class="exit-ov" onclick="toggleCleanOverlay(false)">Exit Overlay Mode</button>
+
+  <div class="wrap page-ui">
+    <div class="topbar">
+      <h1>Overlay, Scorecard & Points</h1>
+      <div class="nav-links">
+        <a class="btn" href="index.html">Home</a>
+        <a class="btn b-green" href="scorer.html">Live Scoring</a>
+        <a class="btn b-blue" href="setup.html">Setup</a>
+        <button class="b-gold" onclick="toggleCleanOverlay(true)">Overlay Only Mode</button>
+      </div>
+    </div>
+
+    <!-- Scorecard -->
+    <div class="card">
+      <div class="card-title"><span>Full Scorecard — <span id="ov-titleMatch"></span></span></div>
+      <table>
+        <thead><tr><th>Batter</th><th>Status</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
+        <tbody id="ov-batTable"></tbody>
+      </table>
+
+      <table style="margin-top:8px;">
+        <thead><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>M</th><th>ECO</th></tr></thead>
+        <tbody id="ov-bowlTable"></tbody>
+      </table>
+
+      <div style="margin-top:8px;font-size:12px;color:#9fb5ad;">
+        Fall of Wickets: <span id="ov-fowText">None</span>
+      </div>
+    </div>
+
+    <!-- Points Table & Match Result -->
+    <div class="card">
+      <div class="card-title"><span>Points Table</span></div>
+      <table>
+        <thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>NRR</th></tr></thead>
+        <tbody id="ov-ptsTable"></tbody>
+      </table>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="b-green" onclick="saveResultToPoints('bat')">Batting Team Won (Save)</button>
+        <button class="b-blue" onclick="saveResultToPoints('bowl')">Bowling Team Won (Save)</button>
+      </div>
+    </div>
+
+    <!-- Match History -->
+    <div class="card">
+      <div class="card-title"><span>Match History</span></div>
+      <div id="ov-historyBox"></div>
+    </div>
+  </div>
+
+  <!-- Live Broadcast Overlay Strip -->
+  <div class="overlay-strip" id="liveStrip">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="badge-t" id="strip-team">TEAM A</span>
+      <span class="badge-s" id="strip-score">0/0</span>
+      <span style="color:#9fb5ad;" id="strip-over">(0.0)</span>
+    </div>
+    <div id="strip-bat">Batter 1* 0(0) | Batter 2 0(0)</div>
+    <div style="color:#93c5fd;" id="strip-bowl">Bowler 1: 0-0 (0.0)</div>
+  </div>
+
+  <script>
+    var KEY = "cricket_multi_page_v1";
+
+    var defaultData = {
+      tourney: "PREMIER CRICKET TOURNAMENT",
+      stage: "Single Match",
+      venue: "Local Ground",
+      oversLimit: 10,
+      target: 0,
+      teamA: "TEAM A",
+      teamB: "TEAM B",
+      tossText: "TEAM A won the toss and elected to Bat first",
+      batTeam: "TEAM A",
+      bowlTeam: "TEAM B",
+      matchStarted: false,
+      runs: 0,
+      wickets: 0,
+      balls: 0,
+      extras: 0,
+      striker: "Batter 1",
+      nonStriker: "Batter 2",
+      bowler: "Bowler 1",
+      batters: [
+        { name: "Batter 1", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" },
+        { name: "Batter 2", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }
+      ],
+      bowlers: [
+        { name: "Bowler 1", balls: 0, r: 0, w: 0, m: 0 }
+      ],
+      thisOver: [],
+      fow: [],
+      teams: {},
+      points: {},
+      history: []
+    };
+
+    function loadD() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          for (var k in defaultData) {
+            if (p[k] === undefined) p[k] = JSON.parse(JSON.stringify(defaultData[k]));
+          }
+          return p;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+
+    var d = loadD();
+
+    function saveD() {
+      try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+      renderOv();
+    }
+
+    function fmtOv(b) {
+      return Math.floor(b / 6) + "." + (b % 6);
+    }
+
+    function calcSR(r, b) {
+      return b ? ((r / b) * 100).toFixed(1) : "0.0";
+    }
+
+    function calcECO(r, b) {
+      return b ? (r / (b / 6)).toFixed(2) : "0.00";
+    }
+
+    function toggleCleanOverlay(on) {
+      document.body.className = on ? "ov-clean" : "";
+    }
+
+    function ensurePointsEntry(tName) {
+      if (!d.points[tName]) {
+        d.points[tName] = { p: 0, w: 0, l: 0, rFor: 0, oFor: 0, rAg: 0, oAg: 0 };
+      }
+    }
+
+    function saveResultToPoints(winnerRole) {
+      ensurePointsEntry(d.batTeam);
+      ensurePointsEntry(d.bowlTeam);
+
+      var ovPlayed = Math.max(0.1, d.balls / 6);
+      d.points[d.batTeam].p += 1;
+      d.points[d.batTeam].rFor += d.runs;
+      d.points[d.batTeam].oFor += ovPlayed;
+
+      d.points[d.bowlTeam].p += 1;
+      d.points[d.bowlTeam].rAg += d.runs;
+      d.points[d.bowlTeam].oAg += ovPlayed;
+
+      if (winnerRole === "bat") {
+        d.points[d.batTeam].w += 1;
+        d.points[d.bowlTeam].l += 1;
+      } else {
+        d.points[d.bowlTeam].w += 1;
+        d.points[d.batTeam].l += 1;
+      }
+
+      d.history.push({
+        batTeam: d.batTeam,
+        bowlTeam: d.bowlTeam,
+        runs: d.runs,
+        wickets: d.wickets,
+        overs: fmtOv(d.balls),
+        winner: winnerRole === "bat" ? d.batTeam : d.bowlTeam
+      });
+
+      saveD();
+      alert("मैच का नतीजा Points Table और History में सेव हो गया!");
+    }
+
+    function renderOv() {
+      d = loadD();
+      document.getElementById("ov-titleMatch").innerText = d.batTeam + " vs " + d.bowlTeam + " (" + d.runs + "/" + d.wickets + ")";
+
+      var batHtml = "";
+      for (var i = 0; i < d.batters.length; i++) {
+        var b = d.batters[i];
+        batHtml += "<tr><td><strong>" + b.name + "</strong></td><td>" + (b.status || "Not Out") + "</td>" +
+          "<td><strong>" + b.r + "</strong></td><td>" + b.b + "</td><td>" + b.f4 + "</td><td>" + b.f6 + "</td><td>" + calcSR(b.r, b.b) + "</td></tr>";
+      }
+      document.getElementById("ov-batTable").innerHTML = batHtml;
+
+      var bowlHtml = "";
+      for (var j = 0; j < d.bowlers.length; j++) {
+        var bw = d.bowlers[j];
+        bowlHtml += "<tr><td><strong>" + bw.name + "</strong></td><td>" + fmtOv(bw.balls) + "</td><td>" + bw.r + "</td>" +
+          "<td><strong>" + bw.w + "</strong></td><td>" + bw.m + "</td><td>" + calcECO(bw.r, bw.balls) + "</td></tr>";
+      }
+      document.getElementById("ov-bowlTable").innerHTML = bowlHtml;
+      document.getElementById("ov-fowText").innerText = (d.fow && d.fow.length) ? d.fow.join(", ") : "None";
+
+      var ptsHtml = "";
+      var keys = Object.keys(d.points);
+      for (var k = 0; k < keys.length; k++) {
+        var tn = keys[k];
+        var pt = d.points[tn];
+        var rrF = pt.oFor > 0 ? pt.rFor / pt.oFor : 0;
+        var rrA = pt.oAg > 0 ? pt.rAg / pt.oAg : 0;
+        var nrr = (rrF - rrA).toFixed(2);
+        ptsHtml += "<tr><td><strong>" + tn + "</strong></td><td>" + pt.p + "</td><td>" + pt.w + "</td><td>" + pt.l + "</td><td>" + nrr + "</td></tr>";
+      }
+      document.getElementById("ov-ptsTable").innerHTML = ptsHtml || "<tr><td colspan='5' style='text-align:center;color:#9fb5ad;'>No points data yet</td></tr>";
+
+      var hHtml = "";
+      for (var h = d.history.length - 1; h >= 0; h--) {
+        var item = d.history[h];
+        hHtml += "<div class='row-item'><span><strong>" + item.batTeam + "</strong> " + item.runs + "/" + item.wickets + " (" + item.overs + ") vs <strong>" + item.bowlTeam + "</strong></span><span style='color:#f59e0b;'>Won: " + item.winner + "</span></div>";
+      }
+      document.getElementById("ov-historyBox").innerHTML = hHtml || "<div style='font-size:12px;color:#9fb5ad;'>No match history yet</div>";
+
+      var s1 = d.batters[0] || { name: "Batter 1", r: 0, b: 0 };
+      var s2 = d.batters[1] || { name: "Batter 2", r: 0, b: 0 };
+      var bo = d.bowlers[d.bowlers.length - 1] || { name: "Bowler 1", balls: 0, r: 0, w: 0 };
+
+      document.getElementById("strip-team").innerText = d.batTeam;
+      document.getElementById("strip-score").innerText = d.runs + "/" + d.wickets;
+      document.getElementById("strip-over").innerText = "(" + fmtOv(d.balls) + ")";
+      document.getElementById("strip-bat").innerText = s1.name + "* " + s1.r + "(" + s1.b + ") | " + s2.name + " " + s2.r + "(" + s2.b + ")";
+      document.getElementById("strip-bowl").innerText = bo.name + ": " + bo.w + "-" + bo.r + " (" + fmtOv(bo.balls) + ")";
+    }
+
+    renderOv();
+    setInterval(renderOv, 1500);
+  </script>
+</body>
+  </html>
 
