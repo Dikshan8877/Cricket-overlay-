@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Cricket Scoring</title>
+  <title>Live Scoring</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { background: #071310; color: #f3f7f5; padding: 12px; }
@@ -112,14 +112,13 @@
 
       <div class="notice" id="sc-alertBox"></div>
 
-      <!-- Direct Squad Dropdowns -->
       <div class="grid-2">
         <div>
-          <label>Striker (Squad List)</label>
+          <label>Striker (Batting Squad)</label>
           <select id="sel-striker" onchange="changeStriker(this.value)"></select>
         </div>
         <div>
-          <label>Non-Striker (Squad List)</label>
+          <label>Non-Striker (Batting Squad)</label>
           <select id="sel-nonStriker" onchange="changeNonStriker(this.value)"></select>
         </div>
         <div>
@@ -226,12 +225,24 @@
 
     var d = loadD();
 
+    function getTeamPlayers(teamName) {
+      if (!d.teams || !d.teams[teamName]) return [];
+      var tObj = d.teams[teamName];
+      if (Array.isArray(tObj)) return tObj;
+      if (Array.isArray(tObj.players)) return tObj.players;
+      return [];
+    }
+
     function getBatSquad() {
-      return (d.teams && d.teams[d.batTeam] && d.teams[d.batTeam].players) ? d.teams[d.batTeam].players : [];
+      var list = getTeamPlayers(d.batTeam);
+      if (list.length) return list;
+      return getTeamPlayers(d.teamA);
     }
 
     function getBowlSquad() {
-      return (d.teams && d.teams[d.bowlTeam] && d.teams[d.bowlTeam].players) ? d.teams[d.bowlTeam].players : [];
+      var list = getTeamPlayers(d.bowlTeam);
+      if (list.length) return list;
+      return getTeamPlayers(d.teamB);
     }
 
     function ensureActivePlayers() {
@@ -337,7 +348,7 @@
         d.striker = d.batters[0].name;
         d.nonStriker = d.batters[1].name;
         d.thisOver = [];
-        alertMsg = "ओवर पूरा हो गया! कृपया ऊपर Bowler लिस्ट से अगला गेंदबाज़ चुनें।";
+        alertMsg = "ओवर पूरा हो गया! ऊपर Bowler लिस्ट से अगला गेंदबाज़ चुनें।";
       }
     }
 
@@ -400,7 +411,7 @@
       d.fow.push(d.runs + "-" + d.wickets + " (" + s.name + ", " + fmtOv(d.balls) + ")");
       d.thisOver.push("W");
 
-      alertMsg = "विकेट! कृपया ऊपर Striker लिस्ट से नया बल्लेबाज़ चुनें।";
+      alertMsg = "विकेट! ऊपर Striker लिस्ट से नया बल्लेबाज़ चुनें।";
       if (d.balls > 0 && d.balls % 6 === 0) {
         var tmp = d.batters[0];
         d.batters[0] = d.batters[1];
@@ -408,7 +419,7 @@
         d.striker = d.batters[0].name;
         d.nonStriker = d.batters[1].name;
         d.thisOver = [];
-        alertMsg = "विकेट और ओवर पूरा! कृपया Striker और Bowler लिस्ट से नए खिलाड़ी चुनें।";
+        alertMsg = "विकेट और ओवर पूरा! ऊपर Striker और Bowler लिस्ट से नए खिलाड़ी चुनें।";
       }
       saveD();
     }
@@ -426,6 +437,9 @@
     }
 
     function renderSc() {
+      d = loadD();
+      ensureActivePlayers();
+
       document.getElementById("sc-batTeam").innerText = d.batTeam;
       document.getElementById("sc-bowlTeam").innerText = d.bowlTeam;
       document.getElementById("sc-toss").innerText = d.tossText;
