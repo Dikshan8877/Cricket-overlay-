@@ -1,7 +1,169 @@
 <!DOCTYPE html>
-<html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket Live Scorer</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 12px 12px 80px 12px;
+      background: #071310;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+    }
+    .box {
+      background: #0f241e;
+      border: 1px solid #23473d;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .score {
+      font-size: 32px;
+      font-weight: bold;
+      color: #f59e0b;
+      margin: 6px 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    button {
+      padding: 12px 6px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #fff;
+      background: #1b3b32;
+      cursor: pointer;
+    }
+    .b4 { background: #2563eb; }
+    .b6 { background: #16a34a; }
+    .bw { background: #dc2626; }
+    .bex { background: #d97706; }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 4px 0 8px 0;
+      border-radius: 6px;
+      border: 1px solid #23473d;
+      background: #071310;
+      color: #fff;
+      font-size: 14px;
+    }
+    .overlay-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #06100d;
+      border-top: 2px solid #f59e0b;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: bold;
+    }
+  </style>
+</head>
 <body>
-  <h1 id="num">0</h1>
-  <button onclick="document.getElementById('num').innerText = Number(document.getElementById('num').innerText) + 1">+1 Run</button>
+
+  <div class="box">
+    <div id="t-match" style="font-size:17px;font-weight:bold;">YOUR TEAM vs MEGHAUNA</div>
+    <div class="score"><span id="r">0</span>/<span id="w">0</span> <span style="font-size:16px;color:#cbd5e1;">(<span id="o">0.0</span> Ov)</span></div>
+    <div id="last-ball" style="font-size:13px;color:#9fb5ad;">Last Ball: -</div>
+  </div>
+
+  <div class="box">
+    <div style="font-weight:bold;margin-bottom:8px;">Scoring</div>
+    <div class="grid">
+      <button onclick="addRun(0)">0</button>
+      <button onclick="addRun(1)">1</button>
+      <button onclick="addRun(2)">2</button>
+      <button onclick="addRun(3)">3</button>
+      <button class="b4" onclick="addRun(4)">4 FOUR</button>
+      <button class="b6" onclick="addRun(6)">6 SIX</button>
+      <button class="bex" onclick="addExtra()">WD / NB +1</button>
+      <button class="bw" onclick="addWicket()">OUT (W)</button>
+      <button onclick="resetScore()">RESET</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <div style="font-weight:bold;margin-bottom:6px;">Team Names</div>
+    <input id="in-t1" type="text" value="YOUR TEAM" />
+    <input id="in-t2" type="text" value="MEGHAUNA" />
+    <button class="b6" style="width:100%;" onclick="setTeams()">UPDATE TEAMS</button>
+  </div>
+
+  <div class="overlay-bar">
+    <span style="color:#f59e0b;" id="ov-t1">YOUR TEAM</span>
+    <span><span id="ov-r">0</span>/<span id="ov-w">0</span> (<span id="ov-o">0.0</span>)</span>
+    <span id="ov-last">-</span>
+  </div>
+
+  <script>
+    var runs = 0;
+    var wkts = 0;
+    var balls = 0;
+    var t1 = "YOUR TEAM";
+    var t2 = "MEGHAUNA";
+    var lastBall = "-";
+
+    function updateUI() {
+      var ov = Math.floor(balls / 6) + "." + (balls % 6);
+      document.getElementById("t-match").innerText = t1 + " vs " + t2;
+      document.getElementById("r").innerText = runs;
+      document.getElementById("w").innerText = wkts;
+      document.getElementById("o").innerText = ov;
+      document.getElementById("last-ball").innerText = "Last Ball: " + lastBall;
+
+      document.getElementById("ov-t1").innerText = t1;
+      document.getElementById("ov-r").innerText = runs;
+      document.getElementById("ov-w").innerText = wkts;
+      document.getElementById("ov-o").innerText = ov;
+      document.getElementById("ov-last").innerText = lastBall;
+    }
+
+    function addRun(n) {
+      runs = runs + n;
+      balls = balls + 1;
+      lastBall = String(n);
+      updateUI();
+    }
+
+    function addExtra() {
+      runs = runs + 1;
+      lastBall = "EX +1";
+      updateUI();
+    }
+
+    function addWicket() {
+      wkts = wkts + 1;
+      balls = balls + 1;
+      lastBall = "W";
+      updateUI();
+    }
+
+    function setTeams() {
+      t1 = document.getElementById("in-t1").value || "YOUR TEAM";
+      t2 = document.getElementById("in-t2").value || "MEGHAUNA";
+      updateUI();
+    }
+
+    function resetScore() {
+      runs = 0;
+      wkts = 0;
+      balls = 0;
+      lastBall = "-";
+      updateUI();
+    }
+
+    updateUI();
+  </script>
 </body>
 </html>
