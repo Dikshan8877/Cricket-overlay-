@@ -1,109 +1,743 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro Live Cricket Scoreboard</title>
   <style>
-    body {
+    :root {
+      --bg: #0b1220;
+      --card: #121c2e;
+      --card-2: #18253d;
+      --accent: #f59e0b;
+      --accent-2: #3b82f6;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #24334d;
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      background: transparent;
-      overflow: hidden;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     }
-    .ipl-bar {
-      position: absolute;
-      bottom: 25px;
-      left: 5%;
-      width: 90%;
-      height: 55px;
-      background: linear-gradient(135deg, #0b132b 0%, #1c2541 100%);
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    /* Overlay Only Mode */
+    body.overlay-only {
+      background: transparent !important;
+    }
+    body.overlay-only .main-app {
+      display: none !important;
+    }
+    body.overlay-only .exit-overlay-btn {
+      display: block !important;
+    }
+
+    .exit-overlay-btn {
+      display: none;
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      z-index: 9999;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, #13213c, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .tourney-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge-live {
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: #fff;
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .tourney-title {
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .toss-text {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* Score Main Box */
+    .score-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .team-block {
       display: flex;
       align-items: center;
-      border-radius: 8px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
-      border-bottom: 4px solid #f39c12;
-      color: #fff;
+      gap: 10px;
     }
-    .team-box {
-      background: #f39c12;
+
+    .team-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #0b1220;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .team-name {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .vs-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .big-score {
+      text-align: right;
+    }
+
+    .runs-wickets {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .overs-crr {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .target-banner {
+      margin-top: 10px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 100px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-2);
+      color: #fff;
+      border-color: var(--accent-2);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: right;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    td {
+      text-align: right;
+      padding: 8px 4px;
+      border-bottom: 1px solid rgba(36, 51, 77, 0.5);
+    }
+
+    .striker-tag {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Recent Balls */
+    .balls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .ball-pill {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 50px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .ball-4 { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+    .ball-6 { background: #047857; border-color: #34d399; color: #fff; }
+    .ball-W { background: #b91c1c; border-color: #f87171; color: #fff; }
+    .ball-ex { background: #92400e; border-color: #fbbf24; color: #fff; }
+
+    /* Control Panel */
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ctrl-btn {
+      padding: 12px 6px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      color: #fff;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    .ctrl-btn:active { transform: scale(0.97); }
+    .btn-four { background: #2563eb; }
+    .btn-six { background: #059669; }
+    .btn-out { background: #dc2626; }
+    .btn-extra { background: #d97706; }
+    .btn-util { background: #334155; font-size: 12px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-group label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .input-group input, .input-group select {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .save-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      background: var(--green);
+      color: #052e16;
+      font-weight: 800;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Bottom TV Broadcast Bar */
+    .tv-overlay {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(90deg, #090d16 0%, #162238 50%, #090d16 100%);
+      border-top: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      z-index: 1000;
+      font-size: 13px;
+      gap: 10px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .tv-team {
+      background: var(--accent);
       color: #000;
       font-weight: 900;
-      font-size: 20px;
-      padding: 0 16px;
-      height: 100%;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .tv-score {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .tv-batters {
       display: flex;
-      align-items: center;
-      border-top-left-radius: 6px;
-      border-bottom-left-radius: 6px;
+      gap: 14px;
+      color: #e2e8f0;
     }
-    .score-box {
-      padding: 0 18px;
-      font-size: 22px;
-      font-weight: bold;
-      letter-spacing: 1px;
-    }
-    .overs-box {
-      font-size: 15px;
-      color: #cbd5e1;
-      margin-left: 5px;
-    }
-    .batsmen-section {
-      display: flex;
-      gap: 15px;
-      border-left: 2px solid rgba(255,255,255,0.15);
-      padding: 0 15px;
-      font-size: 14px;
-    }
-    .active-batsman {
-      color: #facc15;
-      font-weight: bold;
-    }
-    .bowler-section {
-      margin-left: auto;
-      border-left: 2px solid rgba(255,255,255,0.15);
-      padding: 0 18px;
-      font-size: 14px;
-      color: #38bdf8;
-      font-weight: bold;
+
+    .tv-bowler {
+      color: #93c5fd;
+      font-weight: 600;
     }
   </style>
-  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 </head>
 <body>
-  <div class="ipl-bar">
-    <div class="team-box" id="battingTeam">TEAM 1</div>
-    <div class="score-box">
-      <span id="score">0/0</span>
-      <span class="overs-box" id="overs">(0.0)</span>
+
+  <button class="exit-overlay-btn" onclick="toggleOverlayMode()">Exit Overlay Mode</button>
+
+  <div class="container main-app">
+    <!-- Match Header -->
+    <div class="topbar">
+      <div class="tourney-row">
+        <span class="tourney-title" id="ui-tourney">PREMIER CRICKET TOURNAMENT 2026</span>
+        <div>
+          <button onclick="toggleOverlayMode()" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:4px 8px;border-radius:5px;font-size:11px;cursor:pointer;margin-right:6px;">TV Overlay View</button>
+          <span class="badge-live"><span class="dot"></span> LIVE</span>
+        </div>
+      </div>
+      <div class="toss-text" id="ui-toss">Toss: Team 1 won the toss and elected to bat first</div>
+
+      <div class="score-hero">
+        <div class="team-block">
+          <div class="team-badge" id="ui-team1-short">T1</div>
+          <div>
+            <div class="team-name" id="ui-team1">TEAM 1</div>
+            <div class="vs-sub">vs <span id="ui-team2">TEAM 2</span> • <span id="ui-innings-label">1st Innings</span></div>
+          </div>
+        </div>
+
+        <div class="big-score">
+          <div class="runs-wickets"><span id="ui-runs">0</span>/<span id="ui-wickets">0</span></div>
+          <div class="overs-crr">Overs: <strong id="ui-overs">0.0</strong> / <span id="ui-max-overs">20</span> • CRR: <strong id="ui-crr">0.00</strong></div>
+        </div>
+      </div>
+
+      <div class="target-banner" id="ui-target-box" style="display:none;"></div>
     </div>
-    <div class="batsmen-section">
-      <div id="bat1" class="active-batsman">बल्लेबाज़ 1* : 0(0)</div>
-      <div id="bat2">बल्लेबाज़ 2 : 0(0)</div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('live', this)">Live Match</button>
+      <button class="tab-btn" onclick="switchTab('scorecard', this)">Full Scorecard</button>
+      <button class="tab-btn" onclick="switchTab('controls', this)">Scorer Controls</button>
     </div>
-    <div class="bowler-section" id="bowler">
-      गेंदबाज़: 0-0 (0.0)
+
+    <!-- TAB 1: LIVE MATCH -->
+    <div id="tab-live" class="tab-panel active">
+      <div class="card">
+        <div class="card-title"><span>Batting</span><span>Partnership: <strong id="ui-partnership">0 (0)</strong></span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Batter</th>
+              <th>R</th>
+              <th>B</th>
+              <th>4s</th>
+              <th>6s</th>
+              <th>SR</th>
+            </tr>
+          </thead>
+          <tbody id="ui-live-batters"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Bowling</span><span>Extras: <strong id="ui-extras">0</strong></span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Bowler</th>
+              <th>O</th>
+              <th>M</th>
+              <th>R</th>
+              <th>W</th>
+              <th>ECO</th>
+            </tr>
+          </thead>
+          <tbody id="ui-live-bowler"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Recent Balls</span></div>
+        <div class="balls-row" id="ui-balls"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: FULL SCORECARD -->
+    <div id="tab-scorecard" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>Batting Scorecard</span><span id="sc-total">0/0 (0.0 Ov)</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Batter</th>
+              <th>R</th>
+              <th>B</th>
+              <th>4s</th>
+              <th>6s</th>
+              <th>SR</th>
+            </tr>
+          </thead>
+          <tbody id="ui-full-batters"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Bowling Figures</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Bowler</th>
+              <th>O</th>
+              <th>M</th>
+              <th>R</th>
+              <th>W</th>
+              <th>ECO</th>
+            </tr>
+          </thead>
+          <tbody id="ui-full-bowlers"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: SCORER CONTROLS -->
+    <div id="tab-controls" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>Live Ball Scoring</span><span>Tap to update</span></div>
+        <div class="control-grid">
+          <button class="ctrl-btn" onclick="scoreBall(0)">0</button>
+          <button class="ctrl-btn" onclick="scoreBall(1)">1</button>
+          <button class="ctrl-btn" onclick="scoreBall(2)">2</button>
+          <button class="ctrl-btn" onclick="scoreBall(3)">3</button>
+          <button class="ctrl-btn btn-four" onclick="scoreBall(4)">4 FOUR</button>
+          <button class="ctrl-btn btn-six" onclick="scoreBall(6)">6 SIX</button>
+          <button class="ctrl-btn btn-extra" onclick="scoreExtra('WD')">WIDE +1</button>
+          <button class="ctrl-btn btn-extra" onclick="scoreExtra('NB')">NO BALL +1</button>
+          <button class="ctrl-btn btn-out" onclick="wicketFall()">OUT (W)</button>
+          <button class="ctrl-btn btn-util" onclick="swapStrike()">Swap Strike</button>
+          <button class="ctrl-btn btn-util" onclick="nextBowlerPrompt()">New Bowler</button>
+          <button class="ctrl-btn btn-util" onclick="resetMatch()" style="color:#fca5a5;">Reset Match</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Match & Player Setup</span></div>
+        <div class="form-grid">
+          <div class="input-group">
+            <label>Tournament Name</label>
+            <input type="text" id="in-tourney" />
+          </div>
+          <div class="input-group">
+            <label>Total Overs</label>
+            <input type="number" id="in-max-overs" min="1" max="50" />
+          </div>
+          <div class="input-group">
+            <label>Batting Team Name</label>
+            <input type="text" id="in-team1" />
+          </div>
+          <div class="input-group">
+            <label>Bowling Team Name</label>
+            <input type="text" id="in-team2" />
+          </div>
+          <div class="input-group">
+            <label>Striker Name</label>
+            <input type="text" id="in-striker" />
+          </div>
+          <div class="input-group">
+            <label>Non-Striker Name</label>
+            <input type="text" id="in-nonstriker" />
+          </div>
+          <div class="input-group">
+            <label>Current Bowler</label>
+            <input type="text" id="in-bowler" />
+          </div>
+          <div class="input-group">
+            <label>Target Runs (0 for 1st Inn)</label>
+            <input type="number" id="in-target" min="0" />
+          </div>
+        </div>
+        <div class="input-group" style="margin-top:8px;">
+          <label>Toss Info</label>
+          <input type="text" id="in-toss" />
+        </div>
+        <button class="save-btn" onclick="saveSettings()">Save & Update Match Info</button>
+      </div>
     </div>
   </div>
 
-  <script>
-    const firebaseConfig = {
-      databaseURL: "https://swatantrata-senani-cup-2026-default-rtdb.firebaseio.com/"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+  <!-- Bottom TV Broadcast Overlay Bar -->
+  <div class="tv-overlay">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="tv-team" id="tv-team">TEAM 1</span>
+      <span class="tv-score"><span id="tv-runs">0</span>/<span id="tv-wickets">0</span> <small style="color:#94a3b8;font-weight:500;">(<span id="tv-overs">0.0</span>)</small></span>
+    </div>
+    <div class="tv-batters" id="tv-batters"></div>
+    <div class="tv-bowler" id="tv-bowler"></div>
+  </div>
 
-    db.ref("LIVE MATCH/live_match").on("value", (snapshot) => {
-      const data = snapshot.val();
-      if(data) {
-        document.getElementById("battingTeam").innerText = data.teamA || "BAT";
-        document.getElementById("score").innerText = `${data.runs || 0}/${data.wickets || 0}`;
-        document.getElementById("overs").innerText = `(${data.overs || '0.0'})`;
-        document.getElementById("bat1").innerText = `${data.striker || 'बल्लेबाज़ 1'}*`;
-        document.getElementById("bat2").innerText = `${data.nonStriker || 'बल्लेबाज़ 2'}`;
-        document.getElementById("bowler").innerText = `${data.bowler || 'गेंदबाज़'}`;
+  <script>
+    const defaultState = {
+      tourney: "PREMIER CRICKET LEAGUE 2026",
+      toss: "Team 1 won the toss and elected to bat first",
+      team1: "TEAM 1",
+      team2: "TEAM 2",
+      maxOvers: 20,
+      target: 0,
+      runs: 0,
+      wickets: 0,
+      legalBalls: 0,
+      extras: 0,
+      partnershipRuns: 0,
+      partnershipBalls: 0,
+      strikerIndex: 0,
+      nonStrikerIndex: 1,
+      batters: [
+        { name: "Batter 1", runs: 0, balls: 0, fours: 0, sixes: 0, out: false },
+        { name: "Batter 2", runs: 0, balls: 0, fours: 0, sixes: 0, out: false }
+      ],
+      bowlerIndex: 0,
+      bowlers: [
+        { name: "Bowler 1", balls: 0, maidens: 0, runs: 0, wickets: 0 }
+      ],
+      recentBalls: []
+    };
+
+    let state = JSON.parse(localStorage.getItem("pro_cricket_board_v1")) || JSON.parse(JSON.stringify(defaultState));
+
+    function saveState() {
+      localStorage.setItem("pro_cricket_board_v1", JSON.stringify(state));
+      render();
+    }
+
+    function formatOvers(balls) {
+      return `${Math.floor(balls / 6)}.${balls % 6}`;
+    }
+
+    function calcSR(runs, balls) {
+      return balls === 0 ? "0.00" : ((runs / balls) * 100).toFixed(2);
+    }
+
+    function calcECO(runs, balls) {
+      return balls === 0 ? "0.00" : (runs / (balls / 6)).toFixed(2);
+    }
+
+    function scoreBall(runs) {
+      const striker = state.batters[state.strikerIndex];
+      const bowler = state.bowlers[state.bowlerIndex];
+
+      state.runs += runs;
+      state.legalBalls += 1;
+      state.partnershipRuns += runs;
+      state.partnershipBalls += 1;
+
+      striker.runs += runs;
+      striker.balls += 1;
+      if (runs === 4) striker.fours += 1;
+      if (runs === 6) striker.sixes += 1;
+
+      bowler.balls += 1;
+      bowler.runs += runs;
+
+      state.recentBalls.push(String(runs));
+      if (state.recentBalls.length > 12) state.recentBalls.shift();
+
+      if (runs % 2 === 1) swapStrike(false);
+      if (state.legalBalls % 6 === 0) swapStrike(false);
+
+      saveState();
+    }
+
+    function scoreExtra(type) {
+      const bowler = state.bowlers[state.bowlerIndex];
+      state.runs += 1;
+      state.extras += 1;
+      state.partnershipRuns += 1;
+      bowler.runs += 1;
+
+      state.recentBalls.push(type);
+      if (state.recentBalls.length > 12) state.recentBalls.shift();
+      saveState();
+    }
+
+    function wicketFall() {
+      if (state.wickets >= 10) return;
+      const striker = state.batters[state.strikerIndex];
+      const bowler = state.bowlers[state.bowlerIndex];
+
+      striker.balls += 1;
+      striker.out = true;
+      state.wickets += 1;
+      state.legalBalls += 1;
+      bowler.balls += 1;
+      bowler.wickets += 1;
+
+      state.partnershipRuns = 0;
+      state.partnershipBalls = 0;
+
+      state.recentBalls.push("W");
+      if (state.recentBalls.length > 12) state.recentBalls.shift();
+
+      const nextName = prompt("नए बल्लेबाज़ का नाम लिखें:", `Batter ${state.batters.length + 1}`);
+      if (nextName) {
+        state.batters.push({ name: nextName, runs: 0, balls: 0, fours: 0, sixes: 0, out: false });
+        state.strikerIndex = state.batters.length - 1;
       }
-    });
-  </script>
-</body>
-</html>
+
+      if (state.legalBalls % 6 === 0) swapStrike(false);
+      saveState();
+    }
+
+    function swapStrike(shouldSave = true) {
+      const temp = state.strikerIndex;
+      state.strikerIndex = state.nonStrikerIndex;
+      state.nonStrikerIndex = temp;
+      if (shouldSave) saveState();
+    }
+
+    function nextBowlerPrompt() {
+      const name = prompt("अगले गेंदबाज़ का नाम लिखें:", `Bowler ${state.bowlers.length + 1}`);
+      if (!name) return;
+      const existingIdx = state.bowlers.findIndex(b => b.name.toLowerCase() === name.toLowerCase());
+      if (existingIdx !== -1) {
+        state.bowlerIndex = existingIdx;
+      } else {
+        state.bowlers.push({ name, balls: 0, maidens: 0, runs: 0, wickets: 0 });
+        state.bowlerIndex = state.bowlers.length - 1;
+      }
+      saveState();
+    }
+
+    function saveSettings() {
+      state.tourney = document.getElementById("in-tourney").value || state.tourney;
+      state.maxOvers = parseInt(document.getElementById("in-max-overs").value) || 20;
+      state.team1 = document.getElementById("i
