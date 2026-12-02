@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { background: #061224; color: #f8fafc; padding: 10px 10px 80px 10px; font-size: 14px; }
-    .wrap { width: 100%; max-width: 820px; margin: 0 auto; }
+    .wrap { max-width: 820px; margin: 0 auto; }
 
     .top-nav {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
@@ -24,7 +24,6 @@
     .r { background: #dc2626; color: #fff; }
     .t { background: #0d9488; color: #fff; }
     .p { background: #9333ea; color: #fff; }
-    .a { background: #d97706; color: #fff; }
 
     .score-box {
       background: linear-gradient(135deg, #071b38, #0f294a); border: 2px solid #38bdf8;
@@ -44,22 +43,16 @@
       display: none; margin-top: 8px; padding: 8px; border-radius: 7px;
       text-align: center; font-weight: bold; font-size: 13px; color: #fff;
     }
-    .msg-line { margin-top: 6px; font-size: 12px; color: #fde047; }
+    .dbg-line { margin-top: 6px; font-size: 12px; color: #fde047; font-weight: bold; }
 
     .panel {
       background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 10px;
     }
     .ctrl-panel { background: linear-gradient(135deg, #1d4ed8, #3730a3); border-color: #60a5fa; }
     .btn-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
-    .chk-row {
-      display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
-      background: rgba(0, 0, 0, 0.25); padding: 7px; border-radius: 8px; margin-bottom: 8px; font-size: 12px;
-    }
-    .chk-row label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
     .num-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .num-grid button { padding: 14px 6px; font-size: 16px; border-radius: 10px; }
 
-    /* Popup Modal */
     .modal-wrap {
       display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88);
       z-index: 999; align-items: center; justify-content: center; padding: 12px; overflow-y: auto;
@@ -88,7 +81,6 @@
         <a class="nbtn" href="tournament.html">Matches</a>
         <a class="nbtn" href="index.html">Tournaments</a>
         <a class="nbtn y" href="overlay.html">Overlay</a>
-        <button type="button" class="t" id="copyLinkBtn">Copy Link</button>
       </div>
     </div>
 
@@ -114,7 +106,7 @@
         <strong>THIS OVER:</strong> <span id="overBalls">No balls yet</span>
       </div>
       <div class="banner-box" id="bannerBox"></div>
-      <div class="msg-line" id="msgLine">Ready</div>
+      <div class="dbg-line" id="dbgLine">Ready</div>
     </div>
 
     <div class="panel ctrl-panel">
@@ -123,13 +115,6 @@
         <button type="button" class="t" id="swapBtn">Swap Batter</button>
         <button type="button" class="p" id="undoBtn">Undo</button>
         <button type="button" class="y" id="defaultBtn">Default View</button>
-        <button type="button" class="r" id="resetBtn">Reset Match</button>
-      </div>
-
-      <div class="chk-row">
-        <label><input type="checkbox" id="chkWide" /> Wide (+1)</label>
-        <label><input type="checkbox" id="chkNoBall" /> No Ball (+1)</label>
-        <label><input type="checkbox" id="chkWicket" /> Wicket</label>
       </div>
 
       <div class="num-grid" id="runButtons">
@@ -150,7 +135,7 @@
         <button type="button" class="b" data-text="FOUR! 4 RUNS" data-bg="#2563eb">FOUR</button>
         <button type="button" class="g" data-text="MAXIMUM! SIX!" data-bg="#15803d">SIX</button>
         <button type="button" class="r" data-text="WICKET!" data-bg="#dc2626">WICKET</button>
-        <button type="button" class="a" data-text="OUT" data-bg="#b91c1c">OUT</button>
+        <button type="button" class="r" data-text="OUT" data-bg="#b91c1c">OUT</button>
         <button type="button" class="g" data-text="NOT OUT" data-bg="#15803d">NOT OUT</button>
         <button type="button" id="stopBannerBtn">STOP</button>
       </div>
@@ -162,19 +147,12 @@
     <div class="modal-box">
       <h3>Players & Start Inning</h3>
 
-      <label class="lbl">Add Player to Team 1 (<span id="t1Lbl">TEAM A</span>)</label>
+      <label class="lbl">Add Player</label>
       <div class="add-flex">
-        <input type="text" id="addT1Input" placeholder="Player name" />
-        <button type="button" class="y" id="addT1Btn">+ Add</button>
+        <input type="text" id="addPlayerInput" placeholder="Player name (e.g. Subhash)" />
+        <button type="button" class="y" id="addPlayerBtn">+ Add</button>
       </div>
-      <div class="squad-list" id="t1List"></div>
-
-      <label class="lbl">Add Player to Team 2 (<span id="t2Lbl">TEAM B</span>)</label>
-      <div class="add-flex">
-        <input type="text" id="addT2Input" placeholder="Player name" />
-        <button type="button" class="y" id="addT2Btn">+ Add</button>
-      </div>
-      <div class="squad-list" id="t2List"></div>
+      <div class="squad-list" id="squadList"></div>
 
       <label class="lbl">Striker</label>
       <select id="selStriker"></select>
@@ -185,7 +163,7 @@
       <label class="lbl">Bowler</label>
       <select id="selBowler"></select>
 
-      <label class="lbl">Live Room Code (English A-Z, 0-9)</label>
+      <label class="lbl">Live Room Code (A-Z, 0-9)</label>
       <input type="text" id="roomInput" value="CRICKET2026" />
 
       <div class="btn-row" style="margin-top:14px;margin-bottom:0;">
@@ -196,19 +174,20 @@
   </div>
 
   <script>
+    window.addEventListener("error", function (e) {
+      var el = document.getElementById("dbgLine");
+      if (el) el.textContent = "Error: " + (e.message || "Script error");
+    });
+
     (function () {
       var STORAGE_KEY = "cricket_multi_page_v1";
       var CLOUD_BASE = "https://keyvalue.immanuel.co/api/KeyVal";
-      var OVERLAY_URL = "https://dikshan8877.github.io/Cricket-overlay-/overlay.html";
 
       var state = {
         roomCode: "CRICKET2026",
-        overlayTheme: "classic",
         oversLimit: 10,
         teamA: "TEAM A",
         teamB: "TEAM B",
-        batTeam: "TEAM A",
-        bowlTeam: "TEAM B",
         runs: 0,
         wickets: 0,
         balls: 0,
@@ -223,8 +202,7 @@
         boWickets: 0,
         boBalls: 0,
         thisOver: [],
-        squad1: [],
-        squad2: [],
+        players: [],
         bannerText: "",
         bannerBg: "#dc2626"
       };
@@ -237,45 +215,56 @@
       }
 
       try {
-        var saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          var parsed = JSON.parse(saved);
-          if (parsed && typeof parsed === "object") {
-            if (parsed.teamA) state.teamA = String(parsed.teamA);
-            if (parsed.teamB) state.teamB = String(parsed.teamB);
-            if (parsed.batTeam) state.batTeam = String(parsed.batTeam);
-            if (parsed.bowlTeam) state.bowlTeam = String(parsed.bowlTeam);
-            if (parsed.oversLimit) state.oversLimit = Number(parsed.oversLimit) || 10;
-            if (parsed.roomCode) state.roomCode = cleanCode(parsed.roomCode);
-            if (parsed.overlayTheme) state.overlayTheme = String(parsed.overlayTheme);
-            if (Array.isArray(parsed.squad1)) state.squad1 = parsed.squad1.slice();
-            if (Array.isArray(parsed.squad2)) state.squad2 = parsed.squad2.slice();
-            if (parsed.teams && typeof parsed.teams === "object") {
-              if (!state.squad1.length && parsed.teams[state.teamA] && Array.isArray(parsed.teams[state.teamA].players)) {
-                state.squad1 = parsed.teams[state.teamA].players.slice();
-              }
-              if (!state.squad2.length && parsed.teams[state.teamB] && Array.isArray(parsed.teams[state.teamB].players)) {
-                state.squad2 = parsed.teams[state.teamB].players.slice();
-              }
-            }
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p && typeof p === "object") {
+            if (p.teamA) state.teamA = String(p.teamA);
+            if (p.teamB) state.teamB = String(p.teamB);
+            if (p.oversLimit) state.oversLimit = Number(p.oversLimit) || 10;
+            if (p.roomCode) state.roomCode = cleanCode(p.roomCode);
           }
         }
-      } catch (err) {}
+      } catch (e) {}
 
       function fmtOvers(b) {
         b = Math.max(0, Number(b) || 0);
         return Math.floor(b / 6) + "." + (b % 6);
       }
 
-      function syncToCloud() {
+      function saveLocal() {
+        try {
+          var existing = {};
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") existing = parsed;
+          }
+          existing.roomCode = state.roomCode;
+          existing.oversLimit = state.oversLimit;
+          existing.teamA = state.teamA;
+          existing.teamB = state.teamB;
+          existing.batTeam = state.teamA;
+          existing.bowlTeam = state.teamB;
+          existing.runs = state.runs;
+          existing.wickets = state.wickets;
+          existing.balls = state.balls;
+          existing.striker = state.striker;
+          existing.nonStriker = state.nonStriker;
+          existing.bowler = state.bowler;
+          existing.thisOver = state.thisOver;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+        } catch (e) {}
+      }
+
+      function pushCloud() {
         try {
           var pkt = {
-            batTeam: state.batTeam,
-            bowlTeam: state.bowlTeam,
+            batTeam: state.teamA,
+            bowlTeam: state.teamB,
             runs: state.runs,
             wickets: state.wickets,
             balls: state.balls,
-            overlayTheme: state.overlayTheme || "classic",
             banner: state.bannerText,
             bannerBg: state.bannerBg,
             s1Name: state.striker,
@@ -293,195 +282,226 @@
             CLOUD_BASE + "/UpdateValue/CRK_LIVE_" + cleanCode(state.roomCode) + "/" + encodeURIComponent(JSON.stringify(pkt)),
             { method: "POST" }
           ).catch(function () {});
-        } catch (err) {}
+        } catch (e) {}
       }
 
-      function saveState() {
-        try {
-          var existing = {};
-          var raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            var p = JSON.parse(raw);
-            if (p && typeof p === "object") existing = p;
-          }
-          existing.roomCode = state.roomCode;
-          existing.overlayTheme = state.overlayTheme;
-          existing.oversLimit = state.oversLimit;
-          existing.teamA = state.teamA;
-          existing.teamB = state.teamB;
-          existing.batTeam = state.batTeam;
-          existing.bowlTeam = state.bowlTeam;
-          existing.runs = state.runs;
-          existing.wickets = state.wickets;
-          existing.balls = state.balls;
-          existing.striker = state.striker;
-          existing.nonStriker = state.nonStriker;
-          existing.bowler = state.bowler;
-          existing.thisOver = state.thisOver;
-          if (!existing.teams || typeof existing.teams !== "object") existing.teams = {};
-          existing.teams[state.teamA] = { players: state.squad1.slice() };
-          existing.teams[state.teamB] = { players: state.squad2.slice() };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
-        } catch (err) {}
-      }
-
-      function populateDropdown(selectId, list, currentValue) {
-        var sel = document.getElementById(selectId);
-        var items = list.slice();
-        if (currentValue && items.indexOf(currentValue) === -1) {
-          items.unshift(currentValue);
-        }
+      function fillSelect(id, cur) {
+        var sel = document.getElementById(id);
+        if (!sel) return;
+        var list = state.players.slice();
+        if (cur && list.indexOf(cur) === -1) list.unshift(cur);
+        if (!list.length) list = [cur || "Player 1"];
         sel.innerHTML = "";
-        for (var i = 0; i < items.length; i++) {
+        for (var i = 0; i < list.length; i++) {
           var opt = document.createElement("option");
-          opt.value = items[i];
-          opt.textContent = items[i];
-          if (items[i] === currentValue) opt.selected = true;
+          opt.value = list[i];
+          opt.textContent = list[i];
+          if (list[i] === cur) opt.selected = true;
           sel.appendChild(opt);
         }
       }
 
-      function renderAll(statusText) {
-        document.getElementById("matchTeams").textContent = state.teamA + " VS " + state.teamB;
-        document.getElementById("roomInfo").textContent = "ROOM: " + state.roomCode;
-        document.getElementById("strikerLine").textContent =
-          "Striker: " + state.striker + " * " + state.s1Runs + " (" + state.s1Balls + ")";
-        document.getElementById("nonStrikerLine").textContent =
-          "Non-Striker: " + state.nonStriker + " " + state.s2Runs + " (" + state.s2Balls + ")";
-        document.getElementById("bowlerLine").textContent =
-          "Bowler: " + state.bowler + " (" + state.boWickets + "-" + state.boRuns + ", " + fmtOvers(state.boBalls) + ")";
-        document.getElementById("scoreLine").textContent = state.runs + " - " + state.wickets;
-        document.getElementById("overLine").textContent = "Overs: " + fmtOvers(state.balls) + " / " + state.oversLimit;
+      function render(statusMsg) {
+        try {
+          document.getElementById("matchTeams").textContent = state.teamA + " VS " + state.teamB;
+          document.getElementById("roomInfo").textContent = "ROOM: " + state.roomCode;
+          document.getElementById("strikerLine").textContent =
+            "Striker: " + state.striker + " * " + state.s1Runs + " (" + state.s1Balls + ")";
+          document.getElementById("nonStrikerLine").textContent =
+            "Non-Striker: " + state.nonStriker + " " + state.s2Runs + " (" + state.s2Balls + ")";
+          document.getElementById("bowlerLine").textContent =
+            "Bowler: " + state.bowler + " (" + state.boWickets + "-" + state.boRuns + ", " + fmtOvers(state.boBalls) + ")";
+          document.getElementById("scoreLine").textContent = state.runs + " - " + state.wickets;
+          document.getElementById("overLine").textContent = "Overs: " + fmtOvers(state.balls) + " / " + state.oversLimit;
 
-        if (state.thisOver.length) {
-          document.getElementById("overBalls").innerHTML = state.thisOver
-            .map(function (item) {
-              return "<span class='ball-pill'>" + item + "</span>";
-            })
-            .join("");
-        } else {
-          document.getElementById("overBalls").textContent = "No balls yet";
-        }
+          document.getElementById("overBalls").innerHTML = state.thisOver.length
+            ? state.thisOver.map(function (x) { return "<span class='ball-pill'>" + x + "</span>"; }).join("")
+            : "No balls yet";
 
-        var ban = document.getElementById("bannerBox");
-        if (state.bannerText) {
-          ban.style.display = "block";
-          ban.style.background = state.bannerBg;
-          ban.textContent = state.bannerText;
-        } else {
-          ban.style.display = "none";
-        }
+          var ban = document.getElementById("bannerBox");
+          if (state.bannerText) {
+            ban.style.display = "block";
+            ban.style.background = state.bannerBg;
+            ban.textContent = state.bannerText;
+          } else {
+            ban.style.display = "none";
+          }
 
-        if (statusText) {
-          document.getElementById("msgLine").textContent = statusText;
-        }
+          document.getElementById("squadList").textContent = state.players.length
+            ? ("Players (" + state.players.length + "): " + state.players.join(", "))
+            : "";
 
-        document.getElementById("t1Lbl").textContent = state.teamA;
-        document.getElementById("t2Lbl").textContent = state.teamB;
-        document.getElementById("t1List").textContent = state.squad1.length ? ("Added: " + state.squad1.join(", ")) : "";
-        document.getElementById("t2List").textContent = state.squad2.length ? ("Added: " + state.squad2.join(", ")) : "";
+          fillSelect("selStriker", state.striker);
+          fillSelect("selNonStriker", state.nonStriker);
+          fillSelect("selBowler", state.bowler);
 
-        var combinedBat = state.squad1.concat(state.squad2);
-        populateDropdown("selStriker", combinedBat, state.striker);
-        populateDropdown("selNonStriker", combinedBat, state.nonStriker);
-        populateDropdown("selBowler", state.squad2.concat(state.squad1), state.bowler);
-
-        if (document.activeElement !== document.getElementById("roomInput")) {
-          document.getElementById("roomInput").value = state.roomCode;
+          if (statusMsg) {
+            document.getElementById("dbgLine").textContent = statusMsg;
+          }
+        } catch (err) {
+          var dbg = document.getElementById("dbgLine");
+          if (dbg) dbg.textContent = "Render error: " + err.message;
         }
       }
 
-      function addSquadPlayer(teamNum) {
-        var inp = document.getElementById(teamNum === 1 ? "addT1Input" : "addT2Input");
-        var name = inp.value.trim();
-        if (!name) {
-          renderAll("Please enter a player name");
+      function addPlayer() {
+        var inp = document.getElementById("addPlayerInput");
+        var nm = inp.value.trim();
+        if (!nm) {
+          render("Enter player name first");
           return;
         }
-        var targetArr = teamNum === 1 ? state.squad1 : state.squad2;
-        if (targetArr.indexOf(name) === -1) {
-          targetArr.push(name);
+        if (state.players.indexOf(nm) === -1) {
+          state.players.push(nm);
         }
         inp.value = "";
-        saveState();
-        renderAll("Added player: " + name);
+        render("Added: " + nm);
       }
 
-      function swapStriker() {
-        var tmpName = state.striker;
-        var tmpRuns = state.s1Runs;
-        var tmpBalls = state.s1Balls;
+      function swapBatters() {
+        var tmpN = state.striker;
+        var tmpR = state.s1Runs;
+        var tmpB = state.s1Balls;
 
         state.striker = state.nonStriker;
         state.s1Runs = state.s2Runs;
         state.s1Balls = state.s2Balls;
 
-        state.nonStriker = tmpName;
-        state.s2Runs = tmpRuns;
-        state.s2Balls = tmpBalls;
+        state.nonStriker = tmpN;
+        state.s2Runs = tmpR;
+        state.s2Balls = tmpB;
       }
 
-      function recordBall(runVal) {
-        historyStack.push(JSON.parse(JSON.stringify(state)));
-        if (historyStack.length > 30) historyStack.shift();
+      function applyBall(runsVal, isWicket) {
+        try {
+          historyStack.push(JSON.parse(JSON.stringify(state)));
+          if (historyStack.length > 30) historyStack.shift();
 
+          state.bannerText = "";
+          if (!isWicket) {
+            state.runs += runsVal;
+            state.balls += 1;
+            state.boBalls += 1;
+            state.boRuns += runsVal;
+            state.s1Runs += runsVal;
+            state.s1Balls += 1;
+            state.thisOver.push(String(runsVal));
+
+            if (runsVal === 4) {
+              state.bannerText = "FOUR! 4 RUNS";
+              state.bannerBg = "#2563eb";
+            } else if (runsVal === 6) {
+              state.bannerText = "MAXIMUM! SIX!";
+              state.bannerBg = "#15803d";
+            }
+
+            if (runsVal % 2 === 1) swapBatters();
+            if (state.balls > 0 && state.balls % 6 === 0) {
+              swapBatters();
+              state.thisOver = [];
+              state.bannerText = "OVER COMPLETE";
+              state.bannerBg = "#2563eb";
+            }
+          } else if (state.wickets < 10) {
+            state.balls += 1;
+            state.boBalls += 1;
+            state.wickets += 1;
+            state.boWickets += 1;
+            state.thisOver.push("W");
+            state.bannerText = "WICKET!";
+            state.bannerBg = "#dc2626";
+            if (state.balls > 0 && state.balls % 6 === 0) {
+              swapBatters();
+              state.thisOver = [];
+            }
+          }
+
+          saveLocal();
+          pushCloud();
+          render("Score: " + state.runs + "-" + state.wickets);
+        } catch (err) {
+          render("Ball error: " + err.message);
+        }
+      }
+
+      document.getElementById("addPlayerBtn").onclick = addPlayer;
+      document.getElementById("addPlayerInput").onkeydown = function (e) {
+        if (e.key === "Enter") addPlayer();
+      };
+
+      document.getElementById("startInningBtn").onclick = function () {
+        state.striker = document.getElementById("selStriker").value || state.striker;
+        state.nonStriker = document.getElementById("selNonStriker").value || state.nonStriker;
+        state.bowler = document.getElementById("selBowler").value || state.bowler;
+        state.roomCode = cleanCode(document.getElementById("roomInput").value);
+        document.getElementById("setupModal").className = "modal-wrap";
+        saveLocal();
+        pushCloud();
+        render("Inning started");
+      };
+
+      document.getElementById("closeModalBtn").onclick = function () {
+        document.getElementById("setupModal").className = "modal-wrap";
+      };
+
+      document.getElementById("openPopupBtn").onclick = function () {
+        render("Popup opened");
+        document.getElementById("setupModal").className = "modal-wrap show";
+      };
+
+      document.getElementById("swapBtn").onclick = function () {
+        swapBatters();
+        saveLocal();
+        pushCloud();
+        render("Swapped batters");
+      };
+
+      document.getElementById("undoBtn").onclick = function () {
+        if (!historyStack.length) {
+          render("Nothing to undo");
+          return;
+        }
+        state = historyStack.pop();
+        saveLocal();
+        pushCloud();
+        render("Undid last ball");
+      };
+
+      document.getElementById("defaultBtn").onclick = function () {
         state.bannerText = "";
-        var isWide = document.getElementById("chkWide").checked;
-        var isNoBall = document.getElementById("chkNoBall").checked;
-        var isWicket = document.getElementById("chkWicket").checked;
+        pushCloud();
+        render("Default view");
+      };
 
-        if (isWide) {
-          var totalWd = 1 + runVal;
-          state.runs += totalWd;
-          state.boRuns += totalWd;
-          state.thisOver.push(runVal > 0 ? (runVal + "WD") : "WD");
-        } else if (isNoBall) {
-          var totalNb = 1 + runVal;
-          state.runs += totalNb;
-          state.boRuns += totalNb;
-          state.s1Runs += runVal;
-          state.s1Balls += 1;
-          state.thisOver.push(runVal > 0 ? (runVal + "NB") : "NB");
-        } else {
-          state.runs += runVal;
-          state.balls += 1;
-          state.boBalls += 1;
-          state.boRuns += runVal;
-          state.s1Runs += runVal;
-          state.s1Balls += 1;
-          state.thisOver.push(String(runVal));
+      var rBtns = document.querySelectorAll("#runButtons button[data-run]");
+      for (var i = 0; i < rBtns.length; i++) {
+        rBtns[i].onclick = function () {
+          applyBall(Number(this.getAttribute("data-run")) || 0, false);
+        };
+      }
 
-          if (runVal === 4) {
-            state.bannerText = "FOUR! 4 RUNS";
-            state.bannerBg = "#2563eb";
-          } else if (runVal === 6) {
-            state.bannerText = "MAXIMUM! SIX!";
-            state.bannerBg = "#15803d";
-          }
+      document.getElementById("wicketBtn").onclick = function () {
+        applyBall(0, true);
+      };
 
-          if (runVal % 2 === 1) {
-            swapStriker();
-          }
-          if (state.balls > 0 && state.balls % 6 === 0) {
-            swapStriker();
-            state.thisOver = [];
-            state.bannerText = "OVER COMPLETE";
-            state.bannerBg = "#2563eb";
-          }
-        }
+      var bBtns = document.querySelectorAll("#bannerButtons button[data-text]");
+      for (var j = 0; j < bBtns.length; j++) {
+        bBtns[j].onclick = function () {
+          state.bannerText = this.getAttribute("data-text");
+          state.bannerBg = this.getAttribute("data-bg") || "#dc2626";
+          pushCloud();
+          render(state.bannerText);
+        };
+      }
 
-        if (isWicket && state.wickets < 10) {
-          state.wickets += 1;
-          state.boWickets += 1;
-          state.thisOver.push("W");
-          state.bannerText = "WICKET!";
-          state.bannerBg = "#dc2626";
-        }
+      document.getElementById("stopBannerBtn").onclick = function () {
+        state.bannerText = "";
+        pushCloud();
+        render("Banner stopped");
+      };
 
-        document.getElementById("chkWide").checked = false;
-        document.getElementById("chkNoBall").checked = false;
-        document.getElementById("chkWicket").checked = false;
-
-        saveState();
-        syncToCloud();
-        renderAll("Score: " + state.runs + "-" + state
+      render("Loaded");
+    })();
+  </script>
+</body>
+</html>
