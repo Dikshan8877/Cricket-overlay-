@@ -1,1 +1,406 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tournament Matches & Create Match</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    body { background: #061224; color: #f8fafc; padding: 14px; }
+    .wrap { max-width: 860px; margin: 0 auto; }
+
+    .topbar {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .topbar h1 { font-size: 17px; color: #38bdf8; }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    a.btn, button {
+      padding: 8px 12px; border-radius: 7px; border: none; font-weight: 700; font-size: 12px;
+      text-decoration: none; cursor: pointer; color: #fff; background: #1e293b;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .b-green { background: #16a34a; color: #fff; }
+    .b-blue { background: #2563eb; color: #fff; }
+    .b-gold { background: #eab308; color: #090d16; }
+    .b-red { background: #dc2626; color: #fff; }
+
+    .card {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .t-sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+
+    .match-card {
+      background: #071326; border: 1px solid #1e293b; border-radius: 10px; padding: 12px;
+      margin-top: 10px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .m-teams { font-size: 16px; font-weight: 800; color: #fff; }
+    .m-stats { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: #cbd5e1; }
+    .m-stats small { display: block; font-size: 10px; color: #94a3b8; }
+
+    /* Create Match Modal */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
+      z-index: 999; align-items: center; justify-content: center; padding: 12px; overflow-y: auto;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 540px; background: #0b162a; border: 1px solid #334155;
+      border-radius: 12px; padding: 16px; max-height: 92vh; overflow-y: auto;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+      padding-bottom: 8px; border-bottom: 1px solid #1e293b;
+    }
+    .modal-head h2 { font-size: 16px; color: #f8fafc; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 12px; color: #cbd5e1; font-weight: 700; margin-top: 8px; }
+    input[type="text"], select {
+      width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #334155;
+      background: #061224; color: #fff; font-size: 13px; margin-top: 4px;
+    }
+
+    .stepper { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+    .stepper input { margin-top: 0; text-align: center; font-weight: 800; }
+    .step-btn { width: 34px; height: 34px; background: #1e293b; color: #fff; font-size: 15px; }
+
+    .radio-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; }
+    .radio-row label { display: inline-flex; align-items: center; gap: 4px; margin-top: 0; font-weight: 500; cursor: pointer; }
+
+    .modal-foot {
+      display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;
+      padding-top: 10px; border-top: 1px solid #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>Matches</h1>
+      <div class="nav-links">
+        <a class="btn" href="profile.html">Profile</a>
+        <a class="btn" href="index.html">← Tournaments</a>
+        <a class="btn b-gold" href="scorer.html">Score Controller</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-size:16px;font-weight:800;" id="m-tourneyName">Monsoon Cup T-10 Tournament</div>
+          <div class="t-sub" id="m-tourneyMeta">Fixtures & Match Setup</div>
+        </div>
+        <button class="b-green" onclick="openCreateMatch()">+ Create Match</button>
+      </div>
+
+      <div id="matchesList"></div>
+    </div>
+  </div>
+
+  <!-- CREATE MATCH POPUP MODAL -->
+  <div class="modal-bg" id="createMatchModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>Create Match</h2>
+        <button onclick="closeCreateMatch()" style="background:none;font-size:16px;color:#94a3b8;">✕</button>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">
+        Choose Two Different Teams, Then Set The Match Details And Toss.
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Team 1 Name</label>
+          <input type="text" id="cm-t1" placeholder="Enter Team 1 Name" />
+        </div>
+        <div>
+          <label>Team 2 Name</label>
+          <input type="text" id="cm-t2" placeholder="Enter Team 2 Name" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Overs</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepVal('cm-overs', -1, 1, 50)">-</button>
+            <input type="text" id="cm-overs" value="10" readonly />
+            <button type="button" class="step-btn" onclick="stepVal('cm-overs', 1, 1, 50)">+</button>
+          </div>
+        </div>
+        <div>
+          <label>Match No.</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepVal('cm-mno', -1, 1, 999)">-</button>
+            <input type="text" id="cm-mno" value="1" readonly />
+            <button type="button" class="step-btn" onclick="stepVal('cm-mno', 1, 1, 999)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <label>Toss Won By?</label>
+      <div class="radio-row">
+        <label><input type="radio" name="tossBy" value="Decide Later" /> Decide Later</label>
+        <label><input type="radio" name="tossBy" value="Team 1" checked /> Team 1</label>
+        <label><input type="radio" name="tossBy" value="Team 2" /> Team 2</label>
+      </div>
+
+      <label>Opted To?</label>
+      <div class="radio-row">
+        <label><input type="radio" name="optedTo" value="Decide Later" /> Decide Later</label>
+        <label><input type="radio" name="optedTo" value="Bat" checked /> Bat</label>
+        <label><input type="radio" name="optedTo" value="Bowl" /> Bowl</label>
+      </div>
+
+      <label>Match Tied?</label>
+      <div class="radio-row">
+        <label><input type="radio" name="tiedOpt" value="Yes" checked /> Yes</label>
+        <label><input type="radio" name="tiedOpt" value="No" /> No</label>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Balls Per Over</label>
+          <select id="cm-bpo">
+            <option value="6" selected>6</option>
+            <option value="5">5</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div>
+          <label>Match Type</label>
+          <select id="cm-mtype">
+            <option value="Group Stage" selected>Group Stage</option>
+            <option value="Quarter Finals">Quarter Finals</option>
+            <option value="Semi Finals">Semi Finals</option>
+            <option value="Final">Final</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button onclick="closeCreateMatch()">Cancel</button>
+        <button class="b-green" onclick="saveNewMatch()">Create Match</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var KEY = "cricket_multi_page_v1";
+
+    var def = {
+      activeTourneyId: "t1",
+      tournaments: [{ id: "t1", name: "Monsoon Cup T-10 Tournament", venue: "Green Park Stadium", date: "Dec 02, 2026" }],
+      matches: [],
+      teamA: "Meghauna",
+      teamB: "Alauli",
+      oversLimit: 10,
+      stage: "Group Stage",
+      tossText: "Meghauna won the toss and elected to Bat first",
+      batTeam: "Meghauna",
+      bowlTeam: "Alauli",
+      runs: 0, wickets: 0, balls: 0, extras: 0,
+      thisOver: [], fow: [],
+      batters: [
+        { name: "Batter 1", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" },
+        { name: "Batter 2", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }
+      ],
+      bowlers: [{ name: "Bowler 1", balls: 0, r: 0, w: 0, m: 0 }],
+      teams: {}
+    };
+
+    function loadD() {
+      var obj = JSON.parse(JSON.stringify(def));
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          for (var k in obj) {
+            if (p[k] !== undefined && p[k] !== null) obj[k] = p[k];
+          }
+        }
+      } catch (e) {}
+      if (!Array.isArray(obj.matches)) obj.matches = [];
+      return obj;
+    }
+
+    var d = loadD();
+
+    function getActiveTourney() {
+      for (var i = 0; i < d.tournaments.length; i++) {
+        if (d.tournaments[i].id === d.activeTourneyId) return d.tournaments[i];
+      }
+      return d.tournaments[0] || { id: "t1", name: "Tournament", venue: "Ground", date: "" };
+    }
+
+    function saveD() {
+      try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+      renderMatches();
+    }
+
+    function stepVal(id, delta, minV, maxV) {
+      var el = document.getElementById(id);
+      var n = (parseInt(el.value, 10) || minV) + delta;
+      if (n < minV) n = minV;
+      if (n > maxV) n = maxV;
+      el.value = String(n);
+    }
+
+    function getRadioVal(name, fallback) {
+      var list = document.getElementsByName(name);
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].checked) return list[i].value;
+      }
+      return fallback;
+    }
+
+    function openCreateMatch() {
+      document.getElementById("cm-t1").value = "";
+      document.getElementById("cm-t2").value = "";
+      document.getElementById("cm-mno").value = String(d.matches.length + 1);
+      document.getElementById("createMatchModal").className = "modal-bg open";
+    }
+
+    function closeCreateMatch() {
+      document.getElementById("createMatchModal").className = "modal-bg";
+    }
+
+    function applyMatchToLiveState(m) {
+      d.teamA = m.t1;
+      d.teamB = m.t2;
+      d.oversLimit = m.overs;
+      d.stage = m.mtype;
+      d.tossText = m.tossSummary;
+      d.batTeam = m.batFirst;
+      d.bowlTeam = m.bowlFirst;
+      d.runs = 0;
+      d.wickets = 0;
+      d.balls = 0;
+      d.extras = 0;
+      d.thisOver = [];
+      d.fow = [];
+      d.batters = [
+        { name: "Batter 1", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" },
+        { name: "Batter 2", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }
+      ];
+      d.bowlers = [{ name: "Bowler 1", balls: 0, r: 0, w: 0, m: 0 }];
+      if (!d.teams[m.t1]) d.teams[m.t1] = { captain: "Player 1", players: [] };
+      if (!d.teams[m.t2]) d.teams[m.t2] = { captain: "Player 1", players: [] };
+    }
+
+    function saveNewMatch() {
+      var t1 = document.getElementById("cm-t1").value.trim();
+      var t2 = document.getElementById("cm-t2").value.trim();
+      if (!t1 || !t2) {
+        alert("कृपया Team 1 और Team 2 दोनों के नाम लिखें!");
+        return;
+      }
+      if (t1.toLowerCase() === t2.toLowerCase()) {
+        alert("कृपया दो अलग-अलग टीमें चुनें!");
+        return;
+      }
+
+      var overs = parseInt(document.getElementById("cm-overs").value, 10) || 10;
+      var mno = parseInt(document.getElementById("cm-mno").value, 10) || 1;
+      var tossBy = getRadioVal("tossBy", "Team 1");
+      var optedTo = getRadioVal("optedTo", "Bat");
+      var mtype = document.getElementById("cm-mtype").value;
+      var at = getActiveTourney();
+
+      var winner = (tossBy === "Team 2") ? t2 : t1;
+      var other = (winner === t1) ? t2 : t1;
+      var batFirst = t1;
+      var bowlFirst = t2;
+      var tossSummary = winner + " won toss";
+
+      if (tossBy === "Decide Later" || optedTo === "Decide Later") {
+        tossSummary = "Toss pending";
+      } else if (optedTo === "Bat") {
+        batFirst = winner;
+        bowlFirst = other;
+        tossSummary = winner + " - Bat";
+      } else {
+        batFirst = other;
+        bowlFirst = winner;
+        tossSummary = winner + " - Bowl";
+      }
+
+      var newMatch = {
+        id: "m_" + Date.now(),
+        tid: at.id,
+        mno: mno,
+        t1: t1,
+        t2: t2,
+        overs: overs,
+        mtype: mtype,
+        tossSummary: tossSummary,
+        batFirst: batFirst,
+        bowlFirst: bowlFirst,
+        statusText: "Match Not Finish Yet"
+      };
+
+      d.matches.push(newMatch);
+      applyMatchToLiveState(newMatch);
+      closeCreateMatch();
+      saveD();
+    }
+
+    function openMatchPage(matchId) {
+      for (var i = 0; i < d.matches.length; i++) {
+        if (d.matches[i].id === matchId) {
+          applyMatchToLiveState(d.matches[i]);
+          try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+          window.location.href = "scorer.html";
+          return;
+        }
+      }
+    }
+
+    function delMatch(matchId) {
+      d.matches = d.matches.filter(function(item) { return item.id !== matchId; });
+      saveD();
+    }
+
+    function renderMatches() {
+      var at = getActiveTourney();
+      document.getElementById("m-tourneyName").innerText = at.name;
+      document.getElementById("m-tourneyMeta").innerText = "📍 " + at.venue + " • 📅 " + at.date;
+
+      var list = d.matches.filter(function(item) { return item.tid === at.id; });
+      if (!list.length) {
+        document.getElementById("matchesList").innerHTML =
+          "<div style='padding:18px;text-align:center;color:#94a3b8;font-size:13px;'>No Matches Yet — ऊपर + Create Match दबाकर मैच बनाएं।</div>";
+        return;
+      }
+
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        html += "<div class='match-card'>" +
+          "<div>" +
+          "<div style='font-size:11px;color:#38bdf8;font-weight:800;'>MATCH #" + m.mno + " • " + m.mtype + "</div>" +
+          "<div class='m-teams'>" + m.t1 + " <span style='font-size:12px;color:#94a3b8;font-weight:500;'>vs</span> " + m.t2 + "</div>" +
+          "<div class='m-stats'>" +
+          "<div><small>Overs</small><strong>" + m.overs + "</strong></div>" +
+          "<div><small>Toss</small><strong>" + m.tossSummary + "</strong></div>" +
+          "<div><small>Winner</small><strong style='color:#facc15;'>" + m.statusText + "</strong></div>" +
+          "</div>" +
+          "</div>" +
+          "<div style='display:flex;gap:8px;align-items:center;'>" +
+          "<button class='b-blue' onclick=\"openMatchPage('" + m.id + "')\">Match Page</button>" +
+          "<button class='b-red' onclick=\"delMatch('" + m.id + "')\">Delete</button>" +
+          "</div></div>";
+      }
+      document.getElementById("matchesList").innerHTML = html;
+    }
+
+    renderMatches();
+  </script>
+</body>
+  </html>
 
