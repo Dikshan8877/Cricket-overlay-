@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Match Score Controller</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { background: #061224; color: #f8fafc; padding: 10px 10px 80px 10px; font-size: 14px; }
     .wrap { width: 100%; max-width: 860px; margin: 0 auto; }
 
@@ -30,7 +30,7 @@
       background: linear-gradient(135deg, #071b38, #0f294a); border: 2px solid #38bdf8;
       border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: center;
     }
-    .teams-vs { font-size: 17px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; }
+    .teams-vs { font-size: 17px; font-weight: 900; text-transform: uppercase; }
     .toss-line { font-size: 11px; font-weight: 800; color: #fde047; margin-top: 4px; text-transform: uppercase; }
 
     .live-grid {
@@ -93,9 +93,9 @@
     .cbtn.c6 { background: #16a34a; }
     .cbtn.cw { background: #dc2626; }
 
-    .status-line { font-size: 11px; color: #fde047; margin-top: 6px; text-align: center; }
+    .status-line { font-size: 12px; color: #fde047; margin-top: 6px; text-align: center; font-weight: 700; }
 
-    /* Popup Modal for Players & Start Inning */
+    /* Popup Modal */
     .modal-bg {
       display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88);
       z-index: 999; align-items: center; justify-content: center; padding: 12px; overflow-y: auto;
@@ -123,7 +123,6 @@
       width: 100%; padding: 8px; border-radius: 7px; border: 1px solid #475569;
       background: #061224; color: #ffffff; font-size: 13px; margin-top: 4px;
     }
-    option { background: #061224; color: #ffffff; }
     .sq-note { font-size: 11px; color: #6ee7b7; margin-top: 4px; min-height: 14px; }
   </style>
 </head>
@@ -225,7 +224,7 @@
   </div>
 </div>
 
-<!-- Popup Modal: Add Players + Choose Striker/Non-Striker/Bowler + Start Inning -->
+<!-- Popup Modal -->
 <div class="modal-bg open" id="setupPopup">
   <div class="modal-card">
     <div class="m-head">Players & Start Inning</div>
@@ -255,7 +254,7 @@
     <select id="pop-bo"></select>
 
     <span class="lbl">Live Room Code (English A-Z, 0-9)</span>
-    <input type="text" id="pop-room" placeholder="CRICKET2026" />
+    <input type="text" id="pop-room" value="CRICKET2026" />
 
     <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;">
       <button type="button" class="g" onclick="startFromPopup()">Start Inning</button>
@@ -359,15 +358,12 @@ function saveAll(msg) {
 function fillSelect(id, list, cur) {
   var sel = document.getElementById(id);
   if (!sel) return;
-  var arr = list.slice();
-  if (cur && arr.indexOf(cur) === -1) arr.unshift(cur);
-  if (!arr.length) arr = [cur || "Select Player"];
   sel.innerHTML = "";
-  for (var i = 0; i < arr.length; i++) {
+  for (var i = 0; i < list.length; i++) {
     var opt = document.createElement("option");
-    opt.value = arr[i];
-    opt.textContent = arr[i];
-    if (arr[i] === cur) opt.selected = true;
+    opt.value = list[i];
+    opt.textContent = list[i];
+    if (list[i] === cur) opt.selected = true;
     sel.appendChild(opt);
   }
 }
@@ -434,7 +430,10 @@ function addPopPlayer(idx) {
   var team = (idx === 1) ? d.teamA : d.teamB;
   var inp = document.getElementById(idx === 1 ? "pop-in1" : "pop-in2");
   var nm = inp.value.trim();
-  if (!nm) return;
+  if (!nm) {
+    document.getElementById("h-status").textContent = "Enter player name first";
+    return;
+  }
 
   if (!d.teams[team] || Array.isArray(d.teams[team])) {
     d.teams[team] = { players: Array.isArray(d.teams[team]) ? d.teams[team].slice() : [] };
@@ -465,5 +464,13 @@ function startFromPopup() {
   var rm = cleanRoom(document.getElementById("pop-room").value);
 
   d.roomCode = rm;
-  if (s1n && s1n !== "Select Player") { d.batters[0].name = s1n; d.striker = s1n; }
-  if (s2n && s2n !== "Select Player") { d.batters[1].name = s2n; d.nonStriker 
+  if (s1n) { d.batters[0].name = s1n; d.striker = s1n; }
+  if (s2n) { d.batters[1].name = s2n; d.nonStriker = s2n; }
+  if (bon) { d.bowler = bon; d.bowlers[0].name = bon; }
+
+  closeSetupPopup();
+  saveAll("Inning started: " + d.batters[0].name + " & " + d.batters[1].name + " vs " + d.bowler);
+}
+
+function swapBatters() {
+  var t = d.batters[0]; d.batters[0] = d.bat
