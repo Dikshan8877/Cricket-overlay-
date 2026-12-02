@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Broadcast Overlay, Scorecard & Points</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #071310; color: #f3f7f5; padding: 12px 12px 96px 12px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    body { background: #071310; color: #f3f7f5; padding: 12px 12px 110px 12px; }
 
     body.ov-clean { background: transparent !important; padding: 0 !important; }
     body.ov-clean .page-ui { display: none !important; }
@@ -14,7 +14,7 @@
 
     .exit-ov {
       display: none; position: fixed; top: 10px; right: 10px; z-index: 9999;
-      background: #0f172a; color: #fff; border: 1px solid #475569;
+      background: rgba(15, 23, 42, 0.9); color: #fff; border: 1px solid rgba(255,255,255,0.25);
       padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
     }
 
@@ -46,7 +46,7 @@
     }
 
     .design-grid { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .d-btn.active { outline: 2px solid #fff; transform: scale(1.02); }
+    .d-btn.active { outline: 2px solid #fff; box-shadow: 0 0 10px rgba(255,255,255,0.35); }
 
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
     th, td { padding: 6px 4px; border-bottom: 1px solid #23473d; text-align: right; }
@@ -58,56 +58,257 @@
       padding: 7px 4px; border-bottom: 1px solid #23473d; font-size: 12px; gap: 8px;
     }
 
-    /* Base Overlay Strip */
+    /* ==================== DESIGNER BROADCAST OVERLAY STRIP ==================== */
     .overlay-strip {
-      position: fixed; left: 10px; right: 10px; bottom: 10px;
-      border-radius: 8px; padding: 8px 12px; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; z-index: 950; font-size: 12px; overflow-x: auto; white-space: nowrap;
+      position: fixed;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      min-height: 46px;
+      border-radius: 10px;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 950;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+      letter-spacing: 0.2px;
       transition: all 0.2s ease;
     }
-    .badge-t { font-weight: 800; padding: 3px 8px; border-radius: 4px; }
-    .badge-s { font-size: 15px; font-weight: 800; }
 
-    /* Design 1: Classic Gold */
+    .ov-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-right: 8px;
+    }
+
+    .ov-team-tag {
+      font-weight: 900;
+      font-size: 12px;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 6px;
+      transform: skewX(-12deg);
+      display: inline-block;
+    }
+    .ov-team-tag span {
+      transform: skewX(12deg);
+      display: inline-block;
+    }
+
+    .ov-score-box {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .ov-runs {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .ov-overs {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.88;
+    }
+
+    .ov-mid {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      justify-content: center;
+    }
+    .ov-bat-pill {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .ov-star {
+      font-weight: 900;
+    }
+
+    .ov-right {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* 1. IPL GOLD NIGHT */
     .theme-classic {
-      background: linear-gradient(90deg, #071310 0%, #122c24 50%, #071310 100%);
-      border: 1px solid #f59e0b; border-left: 6px solid #f59e0b; color: #f3f7f5;
+      background: linear-gradient(90deg, #090d16 0%, #172033 50%, #090d16 100%);
+      border: 1.5px solid #f59e0b;
+      border-bottom: 3px solid #fbbf24;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
     }
-    .theme-classic .badge-t { background: #f59e0b; color: #000; }
-    .theme-classic .strip-bowl { color: #93c5fd; }
+    .theme-classic .ov-team-tag {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+    }
+    .theme-classic .ov-score-box {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde047;
+    }
+    .theme-classic .ov-bat-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .theme-classic .ov-bat-pill.striker-box {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #f59e0b;
+    }
+    .theme-classic .ov-star { color: #fbbf24; }
+    .theme-classic .ov-right {
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #93c5fd;
+    }
 
-    /* Design 2: Neon Stadium */
+    /* 2. CHAMPIONS TROPHY BLUE */
     .theme-neon {
-      background: linear-gradient(90deg, #040b14 0%, #091e2c 50%, #040b14 100%);
-      border: 1px solid #00f5d4; border-left: 6px solid #00f5d4; color: #e0fbfc;
-      box-shadow: 0 0 12px rgba(0, 245, 212, 0.25);
+      background: linear-gradient(90deg, #041326 0%, #0a2a52 50%, #041326 100%);
+      border: 1.5px solid #38bdf8;
+      border-bottom: 3px solid #eab308;
+      color: #f0f9ff;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
     }
-    .theme-neon .badge-t { background: #00f5d4; color: #041017; }
-    .theme-neon .strip-bowl { color: #72efdd; }
+    .theme-neon .ov-team-tag {
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #ffffff;
+      border: 1px solid #7dd3fc;
+    }
+    .theme-neon .ov-score-box {
+      background: rgba(234, 179, 8, 0.18);
+      border: 1px solid #facc15;
+      color: #fef08a;
+    }
+    .theme-neon .ov-bat-pill {
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.3);
+    }
+    .theme-neon .ov-bat-pill.striker-box {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #38bdf8;
+    }
+    .theme-neon .ov-star { color: #facc15; }
+    .theme-neon .ov-right {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #e0f2fe;
+    }
 
-    /* Design 3: IPL Royal */
+    /* 3. IPL PURPLE & PINK */
     .theme-royal {
-      background: linear-gradient(90deg, #160d36 0%, #2b1661 50%, #160d36 100%);
-      border: 1px solid #fbbf24; border-left: 6px solid #ec4899; color: #ffffff;
+      background: linear-gradient(90deg, #190833 0%, #3b126b 50%, #190833 100%);
+      border: 1.5px solid #f472b6;
+      border-bottom: 3px solid #facc15;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(147, 51, 234, 0.35);
     }
-    .theme-royal .badge-t { background: #ec4899; color: #fff; }
-    .theme-royal .strip-bowl { color: #fde047; }
+    .theme-royal .ov-team-tag {
+      background: linear-gradient(135deg, #ec4899, #db2777);
+      color: #ffffff;
+    }
+    .theme-royal .ov-score-box {
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid #fde047;
+      color: #fde047;
+    }
+    .theme-royal .ov-bat-pill {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+    }
+    .theme-royal .ov-bat-pill.striker-box {
+      background: rgba(236, 72, 153, 0.28);
+      border-color: #f472b6;
+    }
+    .theme-royal .ov-star { color: #fde047; }
+    .theme-royal .ov-right {
+      background: rgba(168, 85, 247, 0.24);
+      border: 1px solid rgba(216, 180, 254, 0.45);
+      color: #f3e8ff;
+    }
 
-    /* Design 4: Crimson TV */
+    /* 4. WORLD CUP CRIMSON */
     .theme-crimson {
-      background: linear-gradient(90deg, #1b0709 0%, #450a0a 50%, #1b0709 100%);
-      border: 1px solid #f87171; border-left: 6px solid #ef4444; color: #fff5f5;
+      background: linear-gradient(90deg, #1a0508 0%, #4c0913 50%, #1a0508 100%);
+      border: 1.5px solid #fb7185;
+      border-bottom: 3px solid #fbbf24;
+      color: #fff1f2;
+      box-shadow: 0 6px 18px rgba(190, 18, 60, 0.35);
     }
-    .theme-crimson .badge-t { background: #ef4444; color: #fff; }
-    .theme-crimson .strip-bowl { color: #fca5a5; }
+    .theme-crimson .ov-team-tag {
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      color: #ffffff;
+      border: 1px solid #fda4af;
+    }
+    .theme-crimson .ov-score-box {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid #fbbf24;
+      color: #fde68a;
+    }
+    .theme-crimson .ov-bat-pill {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(253, 164, 175, 0.3);
+    }
+    .theme-crimson .ov-bat-pill.striker-box {
+      background: rgba(225, 29, 72, 0.28);
+      border-color: #fb7185;
+    }
+    .theme-crimson .ov-star { color: #fbbf24; }
+    .theme-crimson .ov-right {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffe4e6;
+    }
 
-    /* Design 5: Glass Light */
+    /* 5. EMERALD STADIUM PRO */
     .theme-glass {
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid #0f766e; border-left: 6px solid #0d9488; color: #0f172a;
+      background: linear-gradient(90deg, #051c14 0%, #0c3b2b 50%, #051c14 100%);
+      border: 1.5px solid #34d399;
+      border-bottom: 3px solid #a3e635;
+      color: #ecfdf5;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
     }
-    .theme-glass .badge-t { background: #0d9488; color: #fff; }
-    .theme-glass .strip-bowl { color: #1d4ed8; font-weight: 700; }
+    .theme-glass .ov-team-tag {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #02140e;
+    }
+    .theme-glass .ov-score-box {
+      background: rgba(163, 230, 53, 0.16);
+      border: 1px solid #a3e635;
+      color: #d9f99d;
+    }
+    .theme-glass .ov-bat-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(110, 231, 183, 0.3);
+    }
+    .theme-glass .ov-bat-pill.striker-box {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #34d399;
+    }
+    .theme-glass .ov-star { color: #a3e635; }
+    .theme-glass .ov-right {
+      background: rgba(20, 184, 166, 0.22);
+      border: 1px solid rgba(94, 234, 212, 0.4);
+      color: #99f6e4;
+    }
   </style>
 </head>
 <body>
@@ -124,9 +325,9 @@
       </div>
     </div>
 
-    <!-- Room Code + 5 Overlay Designs + CameraFi Link -->
+    <!-- Room Code + 5 Designer Overlays + CameraFi Link -->
     <div class="card">
-      <div class="card-title"><span>Live Room & 5 Overlay Designs</span></div>
+      <div class="card-title"><span>Live Room & 5 Broadcast Overlay Designs</span></div>
       <div class="url-box" style="margin-bottom:8px;">
         <label style="font-size:12px;color:#9fb5ad;">Room Code:</label>
         <input type="text" id="ovRoomInput" style="max-width:150px;" onchange="changeRoom(this.value)" />
@@ -134,11 +335,11 @@
       </div>
 
       <div class="design-grid">
-        <button class="d-btn b-gold" id="btn-classic" onclick="pickDesign('classic')">1. Classic Gold</button>
-        <button class="d-btn b-green" id="btn-neon" onclick="pickDesign('neon')">2. Neon Stadium</button>
-        <button class="d-btn b-blue" id="btn-royal" onclick="pickDesign('royal')">3. IPL Royal</button>
-        <button class="d-btn" style="background:#dc2626;" id="btn-crimson" onclick="pickDesign('crimson')">4. Crimson TV</button>
-        <button class="d-btn" style="background:#e2e8f0;color:#0f172a;" id="btn-glass" onclick="pickDesign('glass')">5. Glass Light</button>
+        <button class="d-btn b-gold" id="btn-classic" onclick="pickDesign('classic')">1. IPL Gold Night</button>
+        <button class="d-btn b-blue" id="btn-neon" onclick="pickDesign('neon')">2. Champions Trophy Blue</button>
+        <button class="d-btn" style="background:#9333ea;" id="btn-royal" onclick="pickDesign('royal')">3. IPL Purple & Pink</button>
+        <button class="d-btn" style="background:#e11d48;" id="btn-crimson" onclick="pickDesign('crimson')">4. World Cup Crimson</button>
+        <button class="d-btn b-green" id="btn-glass" onclick="pickDesign('glass')">5. Emerald Stadium Pro</button>
       </div>
 
       <div class="url-box" style="margin-top:10px;">
@@ -185,15 +386,26 @@
     </div>
   </div>
 
-  <!-- Live Broadcast Overlay Strip -->
+  <!-- Designer Live Broadcast Overlay Strip -->
   <div class="overlay-strip theme-classic" id="liveStrip">
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span class="badge-t" id="strip-team">TEAM A</span>
-      <span class="badge-s" id="strip-score">0/0</span>
-      <span class="strip-over" style="opacity:0.8;" id="strip-over">(0.0)</span>
+    <div class="ov-left">
+      <div class="ov-team-tag"><span id="strip-team">TEAM A</span></div>
+      <div class="ov-score-box">
+        <span class="ov-runs" id="strip-score">0/0</span>
+        <span class="ov-overs" id="strip-over">(0.0)</span>
+      </div>
     </div>
-    <div id="strip-bat">Batter 1* 0(0) | Batter 2 0(0)</div>
-    <div class="strip-bowl" id="strip-bowl">Bowler 1: 0-0 (0.0)</div>
+
+    <div class="ov-mid">
+      <div class="ov-bat-pill striker-box" id="strip-bat1">
+        <span class="ov-star">*</span><span id="s1-name">Batter 1</span> <strong><span id="s1-rb">0(0)</span></strong>
+      </div>
+      <div class="ov-bat-pill" id="strip-bat2">
+        <span id="s2-name">Batter 2</span> <strong><span id="s2-rb">0(0)</span></strong>
+      </div>
+    </div>
+
+    <div class="ov-right" id="strip-bowl">Bowler 1: 0-0 (0.0)</div>
   </div>
 
   <script>
@@ -263,7 +475,7 @@
 
     function cleanRoomKey(code) {
       var c = (code || "CRICKET2026").replace(/[^a-zA-Z0-9_-]/g, "").toUpperCase();
-      return "CRK_ROOM_" + (c || "CRICKET2026");
+      return "CRK_LIVE_" + (c || "CRICKET2026");
     }
 
     function saveD() {
@@ -399,84 +611,4 @@
       var bowlEl = document.getElementById("ov-bowlTable");
       if (bowlEl) {
         var bowlHtml = "";
-        for (var j = 0; j < d.bowlers.length; j++) {
-          var bw = d.bowlers[j];
-          bowlHtml += "<tr><td><strong>" + bw.name + "</strong></td><td>" + fmtOv(bw.balls) + "</td><td>" + bw.r + "</td>" +
-            "<td><strong>" + bw.w + "</strong></td><td>" + bw.m + "</td><td>" + calcECO(bw.r, bw.balls) + "</td></tr>";
-        }
-        bowlEl.innerHTML = bowlHtml;
-      }
-
-      var fowEl = document.getElementById("ov-fowText");
-      if (fowEl) fowEl.innerText = (d.fow && d.fow.length) ? d.fow.join(", ") : "None";
-
-      var ptsEl = document.getElementById("ov-ptsTable");
-      if (ptsEl) {
-        var ptsHtml = "";
-        var keys = Object.keys(d.points);
-        for (var k = 0; k < keys.length; k++) {
-          var tn = keys[k];
-          var pt = d.points[tn];
-          var rrF = pt.oFor > 0 ? pt.rFor / pt.oFor : 0;
-          var rrA = pt.oAg > 0 ? pt.rAg / pt.oAg : 0;
-          var nrr = (rrF - rrA).toFixed(2);
-          ptsHtml += "<tr><td><strong>" + tn + "</strong></td><td>" + pt.p + "</td><td>" + pt.w + "</td><td>" + pt.l + "</td><td>" + nrr + "</td></tr>";
-        }
-        ptsEl.innerHTML = ptsHtml || "<tr><td colspan='5' style='text-align:center;color:#9fb5ad;'>No points data yet</td></tr>";
-      }
-
-      var histEl = document.getElementById("ov-historyBox");
-      if (histEl) {
-        var hHtml = "";
-        for (var h = d.history.length - 1; h >= 0; h--) {
-          var item = d.history[h];
-          hHtml += "<div class='row-item'><span><strong>" + item.batTeam + "</strong> " + item.runs + "/" + item.wickets + " (" + item.overs + ") vs <strong>" + item.bowlTeam + "</strong></span><span style='color:#f59e0b;'>Won: " + item.winner + "</span></div>";
-        }
-        histEl.innerHTML = hHtml || "<div style='font-size:12px;color:#9fb5ad;'>No match history yet</div>";
-      }
-
-      var s1 = d.batters[0] || { name: "Batter 1", r: 0, b: 0 };
-      var s2 = d.batters[1] || { name: "Batter 2", r: 0, b: 0 };
-      var bo = d.bowlers[d.bowlers.length - 1] || { name: "Bowler 1", balls: 0, r: 0, w: 0 };
-
-      document.getElementById("strip-team").innerText = d.batTeam;
-      document.getElementById("strip-score").innerText = d.runs + "/" + d.wickets;
-      document.getElementById("strip-over").innerText = "(" + fmtOv(d.balls) + ")";
-      document.getElementById("strip-bat").innerText = s1.name + "* " + s1.r + "(" + s1.b + ") | " + s2.name + " " + s2.r + "(" + s2.b + ")";
-      document.getElementById("strip-bowl").innerText = bo.name + ": " + bo.w + "-" + bo.r + " (" + fmtOv(bo.balls) + ")";
-    }
-
-    function fetchCloudState() {
-      var roomKey = cleanRoomKey(d.roomCode);
-      fetch(CLOUD_BASE + "/GetValue/" + roomKey + "?t=" + Date.now())
-        .then(function(res) {
-          if (!res.ok) throw new Error("not found");
-          return res.text();
-        })
-        .then(function(txt) {
-          if (!txt) return;
-          var parsed = JSON.parse(txt);
-          if (parsed && parsed.batTeam !== undefined) {
-            var keepTheme = getQueryParam("theme") || d.overlayTheme;
-            var keepRoom = getQueryParam("room") || d.roomCode;
-            d = parsed;
-            if (keepTheme) d.overlayTheme = keepTheme;
-            if (keepRoom) d.roomCode = keepRoom;
-            try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
-            var st = document.getElementById("ovSyncState");
-            if (st) st.innerText = "Live (" + d.roomCode + ")";
-            renderOv();
-          }
-        })
-        .catch(function() {
-          var st = document.getElementById("ovSyncState");
-          if (st) st.innerText = "Local Mode";
-        });
-    }
-
-    renderOv();
-    fetchCloudState();
-    setInterval(fetchCloudState, 1500);
-  </script>
-</body>
-</html>
+        for (var j = 0; 
