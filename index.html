@@ -1,499 +1,65 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Cricket Scorer Pro & 14 Live Broadcast Overlays</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&family=Rajdhani:wght@600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            turf: {
-              950: '#071f13',
-              900: '#0f3d26',
-              800: '#165636',
-              700: '#1e7147',
-              600: '#278d59',
-              100: '#e6f5ed',
-              50: '#f3fbf7'
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Rajdhani', 'sans-serif'],
-            score: ['Teko', 'sans-serif'],
-            oswald: ['Oswald', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
+  <title>Cricket Scorer Pro & Live Broadcast Studio</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; font-family: 'Inter', sans-serif; overflow-x: hidden; }
-    .turf-pattern {
-      background-color: #0f3d26;
-      background-image:
-        radial-gradient(circle at 20% 15%, rgba(255,255,255,0.06) 0%, transparent 45%),
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 26px, transparent 26px, transparent 52px);
+    :root {
+      --bg-dark: #072213;
+      --bg-card: #0c351e;
+      --bg-panel: #104226;
+      --accent: #18b858;
+      --accent-gold: #f5b700;
+      --danger: #e53935;
+      --text-main: #ffffff;
+      --text-muted: #a7cbb7;
+      --border: rgba(255, 255, 255, 0.14);
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+    body.overlay-only { background: transparent !important; overflow: hidden; }
+    .hidden { display: none !important; }
 
-    /* Broadcast Animations */
-    @keyframes overlaySlideIn {
-      0% { transform: translateY(36px); opacity: 0; }
-      100% { transform: translateY(0); opacity: 1; }
-    }
-    @keyframes eventPop {
-      0% { transform: scale(0.45) translateY(35px); opacity: 0; }
-      14% { transform: scale(1.07) translateY(0); opacity: 1; }
-      22% { transform: scale(1) translateY(0); opacity: 1; }
-      84% { transform: scale(1) translateY(0); opacity: 1; }
-      100% { transform: scale(0.9) translateY(-18px); opacity: 0; }
-    }
-    @keyframes sweepGlow {
-      0% { transform: translateX(-140%) skewX(-22deg); }
-      100% { transform: translateX(260%) skewX(-22deg); }
-    }
-    .animate-in-up { animation: overlaySlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .animate-event-pop { animation: eventPop 3.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .shimmer-strip::after {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; width: 38%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
-      animation: sweepGlow 3.8s infinite;
-      pointer-events: none;
-    }
-    .skew-wing { transform: skewX(-14deg); }
-    .unskew { transform: skewX(14deg); }
+    /* App Container */
+    .app-shell { max-width: 960px; margin: 0 auto; padding: 12px; padding-bottom: 40px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; background: #04160c; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; }
+    .topbar h1 { font-size: 17px; letter-spacing: 0.5px; color: var(--accent-gold); }
+    .btn { background: var(--bg-panel); color: #fff; border: 1px solid var(--border); padding: 11px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; text-align: center; transition: 0.15s; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #04160c; border: none; }
+    .btn-gold { background: var(--accent-gold); color: #04160c; border: none; }
+    .btn-danger { background: var(--danger); color: #fff; border: none; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-block { width: 100%; display: block; margin-bottom: 10px; padding: 14px; font-size: 14px; letter-spacing: 0.4px; }
 
-    /* Clean Overlay Mode for OBS / CameraFi Live / PRISM Live Studio */
-    body.overlay-only-mode { background: transparent !important; }
-    body.overlay-only-mode #app-main { display: none !important; }
-    body.overlay-only-mode #overlay-broadcast-stage { display: flex !important; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--accent-gold); margin-bottom: 10px; text-transform: uppercase; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 
-    /* Stadium Mock Canvas for Studio Preview */
-    .stadium-bg {
-      background:
-        linear-gradient(to top, rgba(4, 18, 11, 0.88) 0%, rgba(10, 42, 26, 0.35) 55%, rgba(12, 74, 110, 0.5) 100%),
-        radial-gradient(ellipse at 50% 85%, #1d7a46 0%, #104929 65%, #062112 100%);
-    }
-  </style>
-</head>
-<body class="bg-slate-100 text-slate-900 min-h-screen select-none">
+    input, select { width: 100%; padding: 10px; border-radius: 7px; border: 1px solid var(--border); background: #04160c; color: #fff; font-size: 14px; margin-bottom: 10px; }
+    label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
 
-  <!-- Non-blocking Toast Banner -->
-  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
+    /* Home Screen */
+    .home-hero { text-align: center; padding: 24px 12px; background: radial-gradient(circle at top, #125831, #051a0e); border-radius: 14px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .home-hero h2 { font-size: 24px; color: #fff; margin-bottom: 4px; }
+    .home-hero p { font-size: 12px; color: var(--text-muted); }
 
-  <!-- FULLSCREEN CLEAN BROADCAST OVERLAY STAGE (OBS / CameraFi / PRISM Live) -->
-  <div id="overlay-broadcast-stage" class="hidden fixed inset-0 w-screen h-screen flex-col justify-between overflow-hidden z-50">
-    <!-- Auto-hiding Control Bar (hidden completely when ?clean=1) -->
-    <div id="overlay-floating-bar" class="fixed top-3 right-3 z-50 flex flex-wrap items-center gap-2 bg-slate-950/85 backdrop-blur-md text-white px-3.5 py-1.5 rounded-full text-xs border border-white/20 shadow-xl transition-opacity duration-300">
-      <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-      <span id="stage-theme-badge" class="font-bold text-amber-300">Theme #1</span>
-      <select id="stage-theme-picker" onchange="switchOverlayTheme(Number(this.value))" class="bg-white/10 text-white rounded-lg px-2 py-0.5 text-xs outline-none border border-white/20">
-        <!-- Populated dynamically -->
-      </select>
-      <select id="stage-bg-picker" onchange="setStageBackground(this.value)" class="bg-white/10 text-white rounded-lg px-2 py-0.5 text-xs outline-none border border-white/20">
-        <option value="transparent" class="text-black">Transparent (OBS/PRISM)</option>
-        <option value="green" class="text-black">Chroma Green (#00b140)</option>
-        <option value="blue" class="text-black">Chroma Blue (#0047bb)</option>
-        <option value="stadium" class="text-black">Stadium Preview</option>
-      </select>
-      <button onclick="exitOverlayStage()" class="bg-rose-600 hover:bg-rose-500 px-3 py-0.5 rounded-full font-extrabold">Exit</button>
-    </div>
+    /* Lists */
+    .list-item { display: flex; align-items: center; justify-content: space-between; background: #061f11; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 8px; }
+    .badge { padding: 3px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; background: #1a5c37; color: #fff; }
+    .badge-xi { background: var(--accent); color: #04160c; }
+    .badge-cap { background: var(--accent-gold); color: #04160c; }
 
-    <!-- Center Event Celebration Popup (4, 6, WICKET, FREE HIT, 50/100) -->
-    <div id="stage-event-popup" class="fixed inset-0 pointer-events-none flex items-center justify-center z-40"></div>
+    /* Live Scoring Console */
+    .score-banner { background: linear-gradient(135deg, #062514, #0f4b2a); border: 1px solid var(--accent); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .score-main { display: flex; justify-content: space-between; align-items: baseline; }
+    .score-big { font-size: 32px; font-weight: 800; color: #fff; }
+    .score-overs { font-size: 16px; color: var(--accent-gold); font-weight: 700; }
+    .score-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
 
-    <!-- Active Overlay Render Target -->
-    <div id="stage-overlay-render" class="w-full h-full relative flex flex-col justify-end"></div>
-  </div>
-
-  <!-- MAIN APPLICATION SHELL -->
-  <div id="app-main" class="max-w-lg md:max-w-4xl mx-auto min-h-screen bg-white shadow-2xl flex flex-col relative">
-    <div id="view-root" class="flex-1 flex flex-col"></div>
-  </div>
-
-  <!-- MODAL ROOT -->
-  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-[2px] p-4"></div>
-
-  <!-- HIDDEN FILE INPUT FOR JSON RESTORE -->
-  <input type="file" id="storage-file-input" accept=".json" class="hidden" onchange="importMatchJson(event)" />
-
-  <script>
-    // =========================================================================
-    // 1. PERSISTENT STATE, BROADCAST CHANNEL & 100MS REAL-TIME SYNC
-    // =========================================================================
-    const STORE_KEY = 'cricket_scorer_pro_14_overlays_v1';
-    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('cricket_scorer_live_sync') : null;
-
-    const SEED_TEAMS = [
-      {
-        id: 'team_your',
-        name: 'YOUR TEAM',
-        shortName: 'YTM',
-        color: '#0f3d26',
-        accent: '#facc15',
-        logo: '🏏',
-        captainId: 'yp1',
-        players: Array.from({ length: 11 }, (_, i) => ({
-          id: `yp${i + 1}`,
-          name: `Your Player ${i + 1}`,
-          role: i < 5 ? 'Batsman' : i === 5 ? 'Wicket-Keeper' : i < 8 ? 'All-Rounder' : 'Bowler',
-          playingXI: true
-        }))
-      },
-      {
-        id: 'team_meghauna',
-        name: 'MEGHAUNA',
-        shortName: 'MGH',
-        color: '#1e3a8a',
-        accent: '#38bdf8',
-        logo: '🦁',
-        captainId: 'op1',
-        players: Array.from({ length: 11 }, (_, i) => ({
-          id: `op${i + 1}`,
-          name: `Opp Player ${i + 1}`,
-          role: i < 5 ? 'Batsman' : i === 5 ? 'Wicket-Keeper' : i < 8 ? 'All-Rounder' : 'Bowler',
-          playingXI: true
-        }))
-      }
-    ];
-
-    function buildBlankInnings(batTeamId, bowlTeamId) {
-      return {
-        battingTeamId: batTeamId,
-        bowlingTeamId: bowlTeamId,
-        runs: 0,
-        wickets: 0,
-        legalBalls: 0,
-        extras: { b: 0, lb: 0, nb: 0, wd: 0, pen: 0 },
-        batsmen: [],
-        strikerId: null,
-        nonStrikerId: null,
-        bowlers: [],
-        currentBowlerId: null,
-        lastCompletedBowlerId: null,
-        thisOver: [],
-        oversHistory: [],
-        fallOfWickets: [],
-        partnerships: [],
-        currentPartnership: { runs: 0, balls: 0 },
-        completed: false
-      };
-    }
-
-    function buildDefaultDemoMatch() {
-      const inn1 = buildBlankInnings('team_your', 'team_meghauna');
-      inn1.runs = 30;
-      inn1.wickets = 1;
-      inn1.legalBalls = 10; // 1.4 overs
-      inn1.extras = { b: 1, lb: 1, nb: 1, wd: 1, pen: 0 };
-      inn1.batsmen = [
-        { id: 'yp1', name: 'Your Player 1', runs: 18, balls: 5, fours: 1, sixes: 1, out: false, dismissal: 'not out' },
-        { id: 'yp2', name: 'Your Player 2', runs: 8, balls: 6, fours: 0, sixes: 0, out: true, dismissal: 'c Opp Player 6 b Opp Player 2' },
-        { id: 'yp3', name: 'Your Player 3', runs: 0, balls: 0, fours: 0, sixes: 0, out: false, dismissal: 'not out' }
-      ];
-      inn1.strikerId = 'yp1';
-      inn1.nonStrikerId = 'yp3';
-      inn1.bowlers = [
-        { id: 'op1', name: 'Opp Player 1', balls: 6, maidens: 0, runs: 26, wickets: 0, overRuns: 0, overBalls: 0 },
-        { id: 'op2', name: 'Opp Player 2', balls: 4, maidens: 0, runs: 2, wickets: 1, overRuns: 2, overBalls: 4 }
-      ];
-      inn1.currentBowlerId = 'op2';
-      inn1.lastCompletedBowlerId = 'op1';
-      inn1.thisOver = [
-        { label: '1lb', runs: 1, extra: true, wicket: false, legal: true },
-        { label: '1b', runs: 1, extra: true, wicket: false, legal: true },
-        { label: '0nb', runs: 1, extra: true, wicket: false, legal: false },
-        { label: '0wd', runs: 1, extra: true, wicket: false, legal: false },
-        { label: '0', runs: 0, extra: false, wicket: false, legal: true },
-        { label: 'W', runs: 0, extra: false, wicket: true, legal: true }
-      ];
-      inn1.oversHistory = [
-        { overNo: 1, bowlerName: 'Opp Player 1', runs: 26, wickets: 0, balls: ['6', '4', '1', '5', '4', '6'] }
-      ];
-      inn1.fallOfWickets = [
-        { wicketNo: 1, score: '30/1', overStr: '1.4', batsmanName: 'Your Player 2', bowlerName: 'Opp Player 2', dismissal: 'Caught' }
-      ];
-      inn1.partnerships = [
-        { bat1: 'Your Player 1', bat2: 'Your Player 2', runs: 30, balls: 10 }
-      ];
-      inn1.currentPartnership = { runs: 0, balls: 0 };
-
-      const inn2 = buildBlankInnings('team_meghauna', 'team_your');
-
-      return {
-        id: 'match_default_1',
-        tournamentName: 'CHAMPIONS PREMIER CUP',
-        tournamentStage: 'Single Match',
-        venue: 'Green Park',
-        matchType: 'Limited Overs Match',
-        overs: 10,
-        tossWonBy: 'team_your',
-        tossDecision: 'Bat',
-        date: '02-DEC-2026 11:05 AM',
-        status: 'LIVE',
-        resultText: 'YOUR TEAM WON THE TOSS AND ELECTED TO BAT FIRST',
-        manOfTheMatch: '',
-        currentInnings: 1,
-        target: null,
-        innings: [inn1, inn2],
-        undoStack: []
-      };
-    }
-
-    let state = {
-      teams: JSON.parse(JSON.stringify(SEED_TEAMS)),
-      activeMatch: buildDefaultDemoMatch(),
-      history: [],
-      overlay: {
-        themeId: 1,
-        bgMode: 'transparent',
-        ticker: 'LIVE STREAM • CRICKET SCORER PRO BROADCAST STUDIO • SUBSCRIBE & SHARE',
-        cardView: 'SCOREBUG', // SCOREBUG, BATTING, BOWLING, VS_CARD
-        freeHit: false,
-        lastEvent: null
-      }
-    };
-
-    let nav = {
-      screen: 'HOME', // HOME, TEAMS, TEAM_PLAYERS, NEW_MATCH, OPENERS, SCORING, OVER_END, HISTORY, SCORECARD, STUDIO
-      teamId: null,
-      historyTab: 'MATCHES',
-      scorecardId: null,
-      scorecardInnIdx: 0,
-      showPartnerships: false,
-      showOvers: false,
-      selectedTourn: null,
-      tournSubTab: 'MATCHES',
-      stageFilter: 'ALL STAGES',
-      draft: null
-    };
-
-    let lastRenderedHash = '';
-    let lastHandledEventId = '';
-
-    function loadAppState() {
-      try {
-        const raw = localStorage.getItem(STORE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
-          if (!state.overlay) {
-            state.overlay = { themeId: 1, bgMode: 'transparent', ticker: 'LIVE BROADCAST', cardView: 'SCOREBUG', freeHit: false, lastEvent: null };
-          }
-        } else {
-          state.history = [JSON.parse(JSON.stringify(state.activeMatch))];
-          persistState(false);
-        }
-      } catch (err) {
-        console.error('Load error:', err);
-      }
-    }
-
-    function persistState(rerender = true) {
-      try {
-        if (state.activeMatch) {
-          const copy = JSON.parse(JSON.stringify(state.activeMatch));
-          copy.undoStack = [];
-          const idx = state.history.findIndex(m => m.id === copy.id);
-          if (idx >= 0) state.history[idx] = copy;
-          else state.history.unshift(copy);
-        }
-        const json = JSON.stringify(state);
-        localStorage.setItem(STORE_KEY, json);
-        lastRenderedHash = json;
-        if (bc) bc.postMessage({ type: 'STATE_SYNC', payload: state });
-      } catch (err) {
-        console.error('Save error:', err);
-      }
-      if (rerender) renderView();
-      refreshOverlayStage();
-    }
-
-    function handleIncomingSync(incoming) {
-      if (!incoming) return;
-      state = incoming;
-      const ev = state.overlay?.lastEvent;
-      if (ev && ev.id !== lastHandledEventId) {
-        lastHandledEventId = ev.id;
-        playEventBanner(ev);
-      }
-      refreshOverlayStage();
-      if (nav.screen === 'STUDIO') renderView();
-    }
-
-    if (bc) {
-      bc.onmessage = (e) => {
-        if (e.data && e.data.type === 'STATE_SYNC') {
-          handleIncomingSync(e.data.payload);
-        }
-      };
-    }
-
-    window.addEventListener('storage', (e) => {
-      if (e.key === STORE_KEY && e.newValue && e.newValue !== lastRenderedHash) {
-        lastRenderedHash = e.newValue;
-        try { handleIncomingSync(JSON.parse(e.newValue)); } catch (_) {}
-      }
-    });
-
-    // 100ms Polling fallback for OBS / CameraFi / PRISM Browser Sources
-    setInterval(() => {
-      if (!document.body.classList.contains('overlay-only-mode') && nav.screen !== 'STUDIO') return;
-      try {
-        const raw = localStorage.getItem(STORE_KEY);
-        if (raw && raw !== lastRenderedHash) {
-          lastRenderedHash = raw;
-          handleIncomingSync(JSON.parse(raw));
-        }
-      } catch (_) {}
-    }, 100);
-
-    // =========================================================================
-    // 2. HELPERS, STATS & MODALS
-    // =========================================================================
-    function toast(msg, type = 'info') {
-      const box = document.getElementById('toast-box');
-      const div = document.createElement('div');
-      const bg = type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-700' : 'bg-slate-900';
-      div.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-bold flex items-center justify-between gap-2 animate-in-up border border-white/15`;
-      div.innerHTML = `<span>${msg}</span><i class="fa-solid fa-circle-info opacity-80"></i>`;
-      box.appendChild(div);
-      setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 220); }, 2500);
-    }
-
-    function showModal(html) {
-      const el = document.getElementById('modal-backdrop');
-      el.innerHTML = html;
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-
-    function hideModal() {
-      const el = document.getElementById('modal-backdrop');
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-      el.innerHTML = '';
-    }
-
-    function findTeam(id) {
-      return state.teams.find(t => t.id === id) || { id, name: 'TEAM', shortName: 'TM', color: '#0f3d26', accent: '#facc15', logo: '🏏', players: [] };
-    }
-
-    function fmtOvers(balls) {
-      return `${Math.floor(balls / 6)}.${balls % 6}`;
-    }
-
-    function calcCRR(runs, balls) {
-      return balls > 0 ? ((runs / balls) * 6).toFixed(2) : '0.00';
-    }
-
-    function calcSR(runs, balls) {
-      return balls > 0 ? ((runs / balls) * 100).toFixed(1) : '0.0';
-    }
-
-    function calcEco(runs, balls) {
-      return balls > 0 ? ((runs / balls) * 6).toFixed(1) : '0.0';
-    }
-
-    function currentInn(m = state.activeMatch) {
-      return m ? m.innings[m.currentInnings - 1] : null;
-    }
-
-    function sumExtras(inn) {
-      if (!inn || !inn.extras) return 0;
-      return (inn.extras.b || 0) + (inn.extras.lb || 0) + (inn.extras.nb || 0) + (inn.extras.wd || 0) + (inn.extras.pen || 0);
-    }
-
-    function computeCareerStats(playerName, format = 'ALL') {
-      const bat = { pts: 0, runs: 0, inn: 0, no: 0, best: 0, bestNO: false, balls: 0, fours: 0, sixes: 0, t30: 0, t50: 0, t100: 0 };
-      const bowl = { pts: 0, wkts: 0, inn: 0, balls: 0, runs: 0, maidens: 0, bestW: 0, bestR: 999, w3: 0, w5: 0 };
-
-      state.history.forEach(m => {
-        if (format === 'LIMITED' && m.matchType === 'Test Match') return;
-        if (format === 'TEST' && m.matchType !== 'Test Match') return;
-
-        m.innings.forEach(inn => {
-          const b = inn.batsmen.find(x => x.name.toLowerCase() === playerName.toLowerCase());
-          if (b && (b.balls > 0 || b.out || b.runs > 0)) {
-            bat.inn++;
-            bat.runs += b.runs;
-            bat.balls += b.balls;
-            bat.fours += b.fours;
-            bat.sixes += b.sixes;
-            if (!b.out) bat.no++;
-            if (b.runs > bat.best || (b.runs === bat.best && !b.out)) {
-              bat.best = b.runs;
-              bat.bestNO = !b.out;
-            }
-            if (b.runs >= 100) bat.t100++;
-            else if (b.runs >= 50) bat.t50++;
-            else if (b.runs >= 30) bat.t30++;
-          }
-
-          const bw = inn.bowlers.find(x => x.name.toLowerCase() === playerName.toLowerCase());
-          if (bw && bw.balls > 0) {
-            bowl.inn++;
-            bowl.wkts += bw.wickets;
-            bowl.balls += bw.balls;
-            bowl.runs += bw.runs;
-            bowl.maidens += bw.maidens;
-            if (bw.wickets > bowl.bestW || (bw.wickets === bowl.bestW && bw.runs < bowl.bestR)) {
-              bowl.bestW = bw.wickets;
-              bowl.bestR = bw.runs;
-            }
-            if (bw.wickets >= 5) bowl.w5++;
-            else if (bw.wickets >= 3) bowl.w3++;
-          }
-        });
-      });
-
-      const outs = bat.inn - bat.no;
-      bat.avg = outs > 0 ? (bat.runs / outs).toFixed(1) : bat.runs.toFixed(1);
-      bat.sr = calcSR(bat.runs, bat.balls);
-      bat.bestStr = `${bat.best}${bat.bestNO && bat.best > 0 ? '*' : ''}`;
-      bat.pts = bat.runs + bat.fours + (bat.sixes * 2) + (bat.t50 * 10) + (bat.t100 * 25);
-
-      bowl.avg = bowl.wkts > 0 ? (bowl.runs / bowl.wkts).toFixed(1) : '0.0';
-      bowl.eco = calcEco(bowl.runs, bowl.balls);
-      bowl.bestStr = bowl.bestR === 999 ? '0/0' : `${bowl.bestW}/${bowl.bestR}`;
-      bowl.pts = (bowl.wkts * 25) + (bowl.maidens * 5) + (bowl.w3 * 10) + (bowl.w5 * 25);
-
-      return { bat, bowl };
-    }
-
-    // =========================================================================
-    // 3. LIVE SCORING ENGINE
-    // =========================================================================
-    function saveUndoSnapshot() {
-      const m = state.activeMatch;
-      if (!m) return;
-      const snap = JSON.parse(JSON.stringify(m));
-      snap.undoStack = [];
-      m.undoStack.push(snap);
-      if (m.undoStack.length > 40) m.undoStack.shift();
-    }
-
-    function triggerUndo() {
-      const m = state.activeMatch;
-      if (!m || !m.undoStack || m.undoStack.length === 0) {
-        toast('Nothing to undo!', 'error');
-        return;
-      }
-      const prev = m.undoStack.pop();
-      prev.undoStack = m.undoStack;
-      state.activeMatch = prev;
-      persistState();
-      toast('Previous ball undone', '
+    .batter-row { display: grid; grid-template-columns: 28px 1fr 42px 42px 36px 36px 52px; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .batter-row.header { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+    
