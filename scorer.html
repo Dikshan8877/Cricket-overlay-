@@ -31,13 +31,14 @@
     .live-card {
       border: 2px solid #38bdf8; border-radius: 12px; padding: 10px; margin-bottom: 10px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(135deg, #0b2c59 0%, #1e1b4b 100%);
     }
     .live-top {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
       padding-bottom: 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.25); font-size: 12px;
     }
-    .match-title { font-weight: 900; font-size: 14px; text-transform: uppercase; letter-spacing: 0.4px; }
-    .stat-pills { display: flex; gap: 8px; font-size: 11px; font-weight: 800; color: #fde047; }
+    .match-title { font-weight: 900; font-size: 14px; text-transform: uppercase; }
+    .stat-pills { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; font-weight: 800; color: #fde047; }
 
     .live-main {
       display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 8px; align-items: center; margin-top: 8px;
@@ -116,13 +117,7 @@
     .small-lbl { font-size: 11px; color: #e2e8f0; font-weight: 700; display: block; margin-top: 4px; }
     .add-row { display: flex; gap: 6px; margin-top: 4px; }
     .add-row input { margin-top: 0; }
-
-    .anim-bar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
-    .decision-box {
-      display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
-      background: rgba(127, 29, 29, 0.45); border: 1px solid #f87171; border-radius: 8px;
-      padding: 8px; margin-top: 8px; font-size: 12px; font-weight: 800;
-    }
+    .squad-tags { font-size: 11px; color: #d1fae5; margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -130,14 +125,13 @@
     <div class="top-nav">
       <div class="brand">SCORE CONTROLLER</div>
       <div class="nav-btns">
-        <a class="nbtn" href="tournament.html">← Matches</a>
+        <a class="nbtn" href="tournament.html">Matches</a>
         <a class="nbtn" href="index.html">Tournaments</a>
         <a class="nbtn c-gold" href="overlay.html">Overlay Page</a>
         <button class="btn c-teal" onclick="copyCleanUrl()">Copy CameraFi URL</button>
       </div>
     </div>
 
-    <!-- 1. LIVE SCORE CARD -->
     <div class="live-card" id="liveCardBox">
       <div class="live-top">
         <div class="match-title"><span id="lc-batTeam">MEGHAUNA</span> VS <span id="lc-bowlTeam">ALAULI</span></div>
@@ -152,7 +146,7 @@
       <div class="live-main">
         <div class="bat-box">
           <div class="bat-line active-s">
-            <span>▸ <span id="lc-s1Name">Batter 1</span> *</span>
+            <span><span id="lc-s1Name">Batter 1</span> *</span>
             <span><span id="lc-s1R">0</span> (<span id="lc-s1B">0</span>)</span>
           </div>
           <div class="bat-line">
@@ -183,7 +177,6 @@
       <div class="banner-msg" id="lc-banner"></div>
     </div>
 
-    <!-- 2. SCORE CONTROLLER -->
     <div class="panel p-blue">
       <div class="panel-head">Score Controller</div>
 
@@ -215,7 +208,6 @@
       </div>
     </div>
 
-    <!-- 3. PLAYER MANAGEMENT & SQUAD SELECTION -->
     <div class="panel p-green">
       <div class="panel-head">Player Management</div>
 
@@ -223,16 +215,18 @@
         <div>
           <span class="small-lbl">Add Player to <span id="lbl-addBat">Batting Team</span></span>
           <div class="add-row">
-            <input type="text" id="in-addBatPlayer" placeholder="Player Name" />
-            <button class="btn c-gold" onclick="addPlayerToTeam(d.batTeam, 'in-addBatPlayer')">+ Add</button>
+            <input type="text" id="in-addBatPlayer" placeholder="Player Name" onkeydown="if(event.key==='Enter')addPlayerToTeam('bat')" />
+            <button class="btn c-gold" onclick="addPlayerToTeam('bat')">+ Add</button>
           </div>
+          <div class="squad-tags" id="list-batSquad"></div>
         </div>
         <div>
           <span class="small-lbl">Add Player to <span id="lbl-addBowl">Bowling Team</span></span>
           <div class="add-row">
-            <input type="text" id="in-addBowlPlayer" placeholder="Player Name" />
-            <button class="btn c-gold" onclick="addPlayerToTeam(d.bowlTeam, 'in-addBowlPlayer')">+ Add</button>
+            <input type="text" id="in-addBowlPlayer" placeholder="Player Name" onkeydown="if(event.key==='Enter')addPlayerToTeam('bowl')" />
+            <button class="btn c-gold" onclick="addPlayerToTeam('bowl')">+ Add</button>
           </div>
+          <div class="squad-tags" id="list-bowlSquad"></div>
         </div>
       </div>
 
@@ -256,7 +250,6 @@
       </div>
     </div>
 
-    <!-- 4. TEAM COLORS, ANIMATIONS & DISPLAY -->
     <div class="panel p-dark">
       <div class="panel-head">Team Colors, Animations & Display</div>
 
@@ -350,25 +343,49 @@
         }
       } catch (e) {}
       if (!obj.roomCode) obj.roomCode = "CRICKET2026";
+      if (!obj.teams || typeof obj.teams !== "object") obj.teams = {};
       return obj;
     }
 
     var d = loadData();
 
     function getTeamList(tName) {
-      if (!d.teams || !d.teams[tName]) return [];
+      if (!tName || !d.teams || !d.teams[tName]) return [];
       if (Array.isArray(d.teams[tName])) return d.teams[tName];
       if (Array.isArray(d.teams[tName].players)) return d.teams[tName].players;
       return [];
     }
 
-    function addPlayerToTeam(tName, inputId) {
-      var inp = document.getElementById(inputId);
+    function addPlayerToTeam(role) {
+      var isBat = (role === "bat");
+      var tName = isBat ? (d.batTeam || d.teamA) : (d.bowlTeam || d.teamB);
+      var inp = document.getElementById(isBat ? "in-addBatPlayer" : "in-addBowlPlayer");
       var nm = inp.value.trim();
       if (!nm) return;
-      if (!d.teams[tName]) d.teams[tName] = { captain: "Player 1", players: [] };
-      if (!Array.isArray(d.teams[tName].players)) d.teams[tName].players = [];
-      d.teams[tName].players.push(nm);
+
+      if (!d.teams[tName] || Array.isArray(d.teams[tName])) {
+        var prevArr = Array.isArray(d.teams[tName]) ? d.teams[tName] : [];
+        d.teams[tName] = { captain: "Player 1", players: prevArr };
+      }
+      if (d.teams[tName].players.indexOf(nm) === -1) {
+        d.teams[tName].players.push(nm);
+      }
+
+      if (isBat) {
+        if (d.batters[0].name === "Batter 1") {
+          d.batters[0].name = nm;
+          d.striker = nm;
+        } else if (d.batters[1] && d.batters[1].name === "Batter 2") {
+          d.batters[1].name = nm;
+          d.nonStriker = nm;
+        }
+      } else {
+        if (!d.bowler || d.bowler === "Bowler 1") {
+          d.bowler = nm;
+          if (d.bowlers[0]) d.bowlers[0].name = nm;
+        }
+      }
+
       inp.value = "";
       saveAll();
     }
@@ -411,5 +428,78 @@
 
     function cleanRoomKey(code) {
       var c = (code || "CRICKET2026").replace(/[^a-zA-Z0-9_-]/g, "").toUpperCase();
-      return "
-    
+      return "CRK_LIVE_" + (c || "CRICKET2026");
+    }
+
+    function syncCloud() {
+      var s1 = d.batters[0] || { name: "Batter 1", r: 0, b: 0 };
+      var s2 = d.batters[1] || { name: "Batter 2", r: 0, b: 0 };
+      var bo = getBowlerObj();
+      var pkt = {
+        batTeam: d.batTeam, bowlTeam: d.bowlTeam,
+        runs: d.runs, wickets: d.wickets, balls: d.balls,
+        overlayTheme: d.overlayTheme || "classic",
+        banner: bannerText, bannerBg: bannerColor,
+        s1Name: s1.name, s1R: s1.r, s1B: s1.b,
+        s2Name: s2.name, s2R: s2.r, s2B: s2.b,
+        boName: bo.name, boW: bo.w, boR: bo.r, boBalls: bo.balls,
+        ts: Date.now()
+      };
+      fetch(CLOUD_BASE + "/UpdateValue/" + cleanRoomKey(d.roomCode) + "/" + encodeURIComponent(JSON.stringify(pkt)), { method: "POST" }).catch(function(){});
+    }
+
+    function saveAll() {
+      try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+      renderAll();
+      syncCloud();
+    }
+
+    function saveUndo() {
+      undoStack.push(JSON.parse(JSON.stringify(d)));
+      if (undoStack.length > 25) undoStack.shift();
+    }
+
+    function undoBall() {
+      if (!undoStack.length) return;
+      d = undoStack.pop();
+      bannerText = "";
+      saveAll();
+    }
+
+    function findOrMakeBat(nm) {
+      for (var i = 0; i < d.batters.length; i++) {
+        if (d.batters[i].name === nm) return d.batters[i];
+      }
+      var obj = { name: nm, r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" };
+      d.batters.push(obj);
+      return obj;
+    }
+
+    function pickStriker(nm) {
+      d.batters[0] = findOrMakeBat(nm);
+      d.striker = nm;
+      saveAll();
+    }
+
+    function pickNonStriker(nm) {
+      var obj = findOrMakeBat(nm);
+      if (d.batters.length < 2) d.batters.push(obj);
+      else d.batters[1] = obj;
+      d.nonStriker = nm;
+      saveAll();
+    }
+
+    function pickBowler(nm) {
+      d.bowler = nm;
+      getBowlerObj();
+      saveAll();
+    }
+
+    function focusBowler() {
+      var el = document.getElementById("sel-bo");
+      if (el) el.focus();
+    }
+
+    function swapBat() {
+      var tmp = d.batters[0];
+      d.
