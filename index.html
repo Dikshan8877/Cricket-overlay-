@@ -1,1 +1,341 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket Dashboard & Match Flow</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #071310; color: #f3f7f5; padding: 12px; }
+    .wrap { max-width: 860px; margin: 0 auto; }
+
+    .hero {
+      background: linear-gradient(135deg, #0d6e53, #094534);
+      border: 1px solid #23473d;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .hero h1 { font-size: 19px; margin-bottom: 4px; }
+    .sub { font-size: 12px; color: #d1fae5; }
+
+    .card {
+      background: #0f241e;
+      border: 1px solid #23473d;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 13px; font-weight: bold; color: #f59e0b; margin-bottom: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 11px; color: #9fb5ad; margin-top: 6px; }
+    input {
+      width: 100%;
+      padding: 9px;
+      margin-top: 3px;
+      border-radius: 7px;
+      border: 1px solid #23473d;
+      background: #071310;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    button, a.nav-link {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      background: #1a3d33;
+    }
+    .b-gold { background: #f59e0b; color: #000; }
+    .b-green { background: #16a34a; }
+    .b-blue { background: #2563eb; }
+    .b-red { background: #dc2626; }
+
+    .status-box {
+      background: #16332b;
+      border: 1px solid #23473d;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: #0f241e;
+      border: 1px solid #f59e0b;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .modal-box h2 { font-size: 16px; color: #f59e0b; margin-bottom: 10px; }
+    .choice-col { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1 id="h-tourney">PREMIER CRICKET TOURNAMENT</h1>
+      <div class="sub">Dashboard • Toss • Batting/Bowling Selection • Match Control</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Pages Menu</span></div>
+      <div class="btn-row">
+        <a class="nav-link b-green" href="scorer.html">Live Scoring</a>
+        <a class="nav-link b-blue" href="setup.html">Match, Teams & Player Status</a>
+        <a class="nav-link b-gold" href="overlay.html">Overlay, Scorecard & Points</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Tournament & Team Name Setup</span></div>
+      <label>Tournament Name</label>
+      <input type="text" id="in-tourney" />
+
+      <div class="grid-2">
+        <div>
+          <label>Team A Name</label>
+          <input type="text" id="in-teamA" />
+        </div>
+        <div>
+          <label>Team B Name</label>
+          <input type="text" id="in-teamB" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="b-green" onclick="saveBasicSetup()">Save Names</button>
+        <button class="b-gold" onclick="openTossPopup()">Toss Popup</button>
+        <button class="b-blue" onclick="openBatBowlPopup()">Choose Batting / Bowling</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Match Status & Start / Restart</span></div>
+      <div class="status-box" id="dash-status"></div>
+      <div class="btn-row">
+        <button class="b-green" onclick="startMatch()">Start Match</button>
+        <button class="b-red" onclick="restartMatch()">Restart Match</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="tossModal">
+    <div class="modal-box">
+      <h2>Toss Popup — किसने टॉस जीता?</h2>
+      <div class="choice-col">
+        <button class="b-gold" id="btn-tossA" onclick="pickTossWinner('A')"></button>
+        <button class="b-gold" id="btn-tossB" onclick="pickTossWinner('B')"></button>
+        <button onclick="closeModals()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="batBowlModal">
+    <div class="modal-box">
+      <h2 id="bb-heading">Choose Batting or Bowling</h2>
+      <div class="choice-col">
+        <button class="b-green" onclick="pickDecision('bat')">Choose Batting First</button>
+        <button class="b-blue" onclick="pickDecision('bowl')">Choose Bowling First</button>
+        <button onclick="closeModals()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var KEY = "cricket_multi_page_v1";
+
+    var defaultData = {
+      tourney: "PREMIER CRICKET TOURNAMENT",
+      stage: "Single Match",
+      venue: "Local Ground",
+      oversLimit: 10,
+      target: 0,
+      teamA: "TEAM A",
+      teamB: "TEAM B",
+      tossWinnerSide: "A",
+      tossDecision: "bat",
+      tossText: "TEAM A won the toss and elected to Bat first",
+      batTeam: "TEAM A",
+      bowlTeam: "TEAM B",
+      matchStarted: false,
+      runs: 0,
+      wickets: 0,
+      balls: 0,
+      extras: 0,
+      striker: "Batter 1",
+      nonStriker: "Batter 2",
+      bowler: "Bowler 1",
+      batters: [
+        { name: "Batter 1", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" },
+        { name: "Batter 2", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }
+      ],
+      bowlers: [
+        { name: "Bowler 1", balls: 0, r: 0, w: 0, m: 0 }
+      ],
+      thisOver: [],
+      fow: [],
+      teams: {
+        "TEAM A": { captain: "Batter 1", players: ["Batter 1", "Batter 2", "Player 3"] },
+        "TEAM B": { captain: "Bowler 1", players: ["Bowler 1", "Bowler 2", "Player 3"] }
+      },
+      points: {},
+      history: []
+    };
+
+    function loadData() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          for (var k in defaultData) {
+            if (parsed[k] === undefined) parsed[k] = JSON.parse(JSON.stringify(defaultData[k]));
+          }
+          return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+
+    var d = loadData();
+
+    function saveData() {
+      try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+      renderDash();
+    }
+
+    function applyBatBowl(winnerSide, decision) {
+      var winnerName = (winnerSide === "A") ? d.teamA : d.teamB;
+      var otherName = (winnerSide === "A") ? d.teamB : d.teamA;
+      d.tossWinnerSide = winnerSide;
+      d.tossDecision = decision;
+      if (decision === "bat") {
+        d.batTeam = winnerName;
+        d.bowlTeam = otherName;
+        d.tossText = winnerName + " won the toss and elected to Bat first";
+      } else {
+        d.batTeam = otherName;
+        d.bowlTeam = winnerName;
+        d.tossText = winnerName + " won the toss and elected to Bowl first";
+      }
+      if (!d.teams[d.teamA]) d.teams[d.teamA] = { captain: "Player 1", players: [] };
+      if (!d.teams[d.teamB]) d.teams[d.teamB] = { captain: "Player 1", players: [] };
+      if (!d.points[d.teamA]) d.points[d.teamA] = { p: 0, w: 0, l: 0, rFor: 0, oFor: 0, rAg: 0, oAg: 0 };
+      if (!d.points[d.teamB]) d.points[d.teamB] = { p: 0, w: 0, l: 0, rFor: 0, oFor: 0, rAg: 0, oAg: 0 };
+    }
+
+    function saveBasicSetup() {
+      d.tourney = document.getElementById("in-tourney").value.trim() || d.tourney;
+      d.teamA = document.getElementById("in-teamA").value.trim() || d.teamA;
+      d.teamB = document.getElementById("in-teamB").value.trim() || d.teamB;
+      applyBatBowl(d.tossWinnerSide, d.tossDecision);
+      saveData();
+      alert("टूर्नामेंट और टीम के नाम सेव हो गए!");
+    }
+
+    function saveBasicSetupSilent() {
+      d.tourney = document.getElementById("in-tourney").value.trim() || d.tourney;
+      d.teamA = document.getElementById("in-teamA").value.trim() || d.teamA;
+      d.teamB = document.getElementById("in-teamB").value.trim() || d.teamB;
+    }
+
+    function openTossPopup() {
+      saveBasicSetupSilent();
+      document.getElementById("btn-tossA").innerText = d.teamA + " ने टॉस जीता";
+      document.getElementById("btn-tossB").innerText = d.teamB + " ने टॉस जीता";
+      document.getElementById("tossModal").className = "modal-bg open";
+    }
+
+    function pickTossWinner(side) {
+      d.tossWinnerSide = side;
+      document.getElementById("tossModal").className = "modal-bg";
+      openBatBowlPopup();
+    }
+
+    function openBatBowlPopup() {
+      saveBasicSetupSilent();
+      var wName = (d.tossWinnerSide === "A") ? d.teamA : d.teamB;
+      document.getElementById("bb-heading").innerText = wName + " — Batting या Bowling चुनें";
+      document.getElementById("batBowlModal").className = "modal-bg open";
+    }
+
+    function pickDecision(dec) {
+      applyBatBowl(d.tossWinnerSide, dec);
+      document.getElementById("batBowlModal").className = "modal-bg";
+      saveData();
+    }
+
+    function closeModals() {
+      document.getElementById("tossModal").className = "modal-bg";
+      document.getElementById("batBowlModal").className = "modal-bg";
+    }
+
+    function startMatch() {
+      saveBasicSetupSilent();
+      applyBatBowl(d.tossWinnerSide, d.tossDecision);
+      d.matchStarted = true;
+      saveData();
+      window.location.href = "scorer.html";
+    }
+
+    function restartMatch() {
+      d.matchStarted = false;
+      d.runs = 0;
+      d.wickets = 0;
+      d.balls = 0;
+      d.extras = 0;
+      d.thisOver = [];
+      d.fow = [];
+      d.batters = [
+        { name: d.striker || "Batter 1", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" },
+        { name: d.nonStriker || "Batter 2", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }
+      ];
+      d.bowlers = [
+        { name: d.bowler || "Bowler 1", balls: 0, r: 0, w: 0, m: 0 }
+      ];
+      saveData();
+      alert("मैच रीस्टार्ट हो गया है!");
+    }
+
+    function renderDash() {
+      document.getElementById("h-tourney").innerText = d.tourney;
+      document.getElementById("in-tourney").value = d.tourney;
+      document.getElementById("in-teamA").value = d.teamA;
+      document.getElementById("in-teamB").value = d.teamB;
+
+      document.getElementById("dash-status").innerHTML =
+        "<div><strong>Match:</strong> " + d.teamA + " vs " + d.teamB + "</div>" +
+        "<div><strong>Toss:</strong> " + d.tossText + "</div>" +
+        "<div><strong>Batting First:</strong> " + d.batTeam + " | <strong>Bowling First:</strong> " + d.bowlTeam + "</div>" +
+        "<div><strong>Score:</strong> " + d.runs + "/" + d.wickets + " (" + Math.floor(d.balls / 6) + "." + (d.balls % 6) + " Ov) • <strong>Status:</strong> " + (d.matchStarted ? "Live" : "Ready") + "</div>";
+    }
+
+    renderDash();
+  </script>
+</body>
+          </html>
 
