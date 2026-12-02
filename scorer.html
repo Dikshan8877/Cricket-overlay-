@@ -2,12 +2,11 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Match Score Controller</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
-    html, body { width: 100%; overflow-x: hidden; background: #061224; color: #f8fafc; }
-    body { padding: 10px 10px 80px 10px; font-size: 14px; }
+    body { background: #061224; color: #f8fafc; padding: 10px 10px 80px 10px; font-size: 14px; }
     .wrap { width: 100%; max-width: 860px; margin: 0 auto; }
 
     .top-nav {
@@ -31,7 +30,6 @@
 
     .live-card {
       border: 2px solid #38bdf8; border-radius: 12px; padding: 12px; margin-bottom: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       background: linear-gradient(135deg, #0b2c59 0%, #1e1b4b 100%);
     }
     .live-top {
@@ -136,7 +134,7 @@
         <a class="nbtn" href="tournament.html">Matches</a>
         <a class="nbtn" href="index.html">Tournaments</a>
         <a class="nbtn c-gold" href="overlay.html">Overlay Page</a>
-        <button type="button" class="btn c-teal" onclick="copyCleanUrl()">Copy CameraFi URL</button>
+        <button type="button" class="btn c-teal" id="btn-copyUrl">Copy CameraFi URL</button>
       </div>
     </div>
 
@@ -189,11 +187,11 @@
       <div class="panel-head">Score Controller</div>
 
       <div class="btn-grid-5">
-        <button type="button" class="btn c-teal" onclick="swapBat()">Swap Batter</button>
-        <button type="button" class="btn c-red" onclick="retireStriker()">Retire Batter</button>
-        <button type="button" class="btn c-blue" onclick="focusBowler()">Change Bowler</button>
-        <button type="button" class="btn c-gold" onclick="resetBanner()">Default View</button>
-        <button type="button" class="btn c-purple" onclick="undoBall()">Undo</button>
+        <button type="button" class="btn c-teal" id="btn-swap">Swap Batter</button>
+        <button type="button" class="btn c-red" id="btn-retire">Retire Batter</button>
+        <button type="button" class="btn c-blue" id="btn-chgBowl">Change Bowler</button>
+        <button type="button" class="btn c-gold" id="btn-defView">Default View</button>
+        <button type="button" class="btn c-purple" id="btn-undo">Undo</button>
       </div>
 
       <div class="ex-row">
@@ -205,14 +203,14 @@
       </div>
 
       <div class="num-pad">
-        <button type="button" class="num-btn" onclick="tapBall(0)">0</button>
-        <button type="button" class="num-btn" onclick="tapBall(1)">1</button>
-        <button type="button" class="num-btn" onclick="tapBall(2)">2</button>
-        <button type="button" class="num-btn" onclick="tapBall(3)">3</button>
-        <button type="button" class="num-btn n4" onclick="tapBall(4)">4</button>
-        <button type="button" class="num-btn" onclick="tapBall(5)">5</button>
-        <button type="button" class="num-btn n6" onclick="tapBall(6)">6</button>
-        <button type="button" class="num-btn nw" onclick="tapWicketOnly()">W</button>
+        <button type="button" class="num-btn" data-run="0">0</button>
+        <button type="button" class="num-btn" data-run="1">1</button>
+        <button type="button" class="num-btn" data-run="2">2</button>
+        <button type="button" class="num-btn" data-run="3">3</button>
+        <button type="button" class="num-btn n4" data-run="4">4</button>
+        <button type="button" class="num-btn" data-run="5">5</button>
+        <button type="button" class="num-btn n6" data-run="6">6</button>
+        <button type="button" class="num-btn nw" id="btn-wOnly">W</button>
       </div>
     </div>
 
@@ -223,16 +221,16 @@
         <div>
           <span class="small-lbl">Add Player to <span id="lbl-addBat">Batting Team</span></span>
           <div class="add-row">
-            <input type="text" id="in-addBatPlayer" placeholder="Player Name" onkeydown="if(event.key==='Enter')addPlayerToTeam('bat')" />
-            <button type="button" class="btn c-gold" onclick="addPlayerToTeam('bat')">+ Add</button>
+            <input type="text" id="in-addBatPlayer" placeholder="Player Name" />
+            <button type="button" class="btn c-gold" id="btn-addBat">+ Add</button>
           </div>
           <div class="squad-tags" id="list-batSquad"></div>
         </div>
         <div>
           <span class="small-lbl">Add Player to <span id="lbl-addBowl">Bowling Team</span></span>
           <div class="add-row">
-            <input type="text" id="in-addBowlPlayer" placeholder="Player Name" onkeydown="if(event.key==='Enter')addPlayerToTeam('bowl')" />
-            <button type="button" class="btn c-gold" onclick="addPlayerToTeam('bowl')">+ Add</button>
+            <input type="text" id="in-addBowlPlayer" placeholder="Player Name" />
+            <button type="button" class="btn c-gold" id="btn-addBowl">+ Add</button>
           </div>
           <div class="squad-tags" id="list-bowlSquad"></div>
         </div>
@@ -241,19 +239,19 @@
       <div class="grid-2" style="margin-top:8px;">
         <div>
           <span class="small-lbl">Striker (Batting Squad)</span>
-          <select id="sel-s1" onchange="pickStriker(this.value)"></select>
+          <select id="sel-s1"></select>
         </div>
         <div>
           <span class="small-lbl">Non-Striker (Batting Squad)</span>
-          <select id="sel-s2" onchange="pickNonStriker(this.value)"></select>
+          <select id="sel-s2"></select>
         </div>
         <div>
           <span class="small-lbl">Current Bowler (Bowling Squad)</span>
-          <select id="sel-bo" onchange="pickBowler(this.value)"></select>
+          <select id="sel-bo"></select>
         </div>
         <div>
           <span class="small-lbl">Live Room Code (A-Z, 0-9)</span>
-          <input type="text" id="in-room" onchange="changeRoom(this.value)" />
+          <input type="text" id="in-room" />
         </div>
       </div>
     </div>
@@ -264,7 +262,7 @@
       <div class="grid-2">
         <div>
           <span class="small-lbl">Team 1 Color</span>
-          <select id="col-t1" onchange="saveColors()">
+          <select id="col-t1">
             <option value="#0b2c59">Royal Blue</option>
             <option value="#065f46">Emerald Green</option>
             <option value="#7f1d1d">Crimson Red</option>
@@ -274,7 +272,7 @@
         </div>
         <div>
           <span class="small-lbl">Team 2 Color</span>
-          <select id="col-t2" onchange="saveColors()">
+          <select id="col-t2">
             <option value="#1e1b4b">Deep Indigo</option>
             <option value="#134e4a">Teal Dark</option>
             <option value="#450a0a">Maroon</option>
@@ -284,116 +282,75 @@
       </div>
 
       <div class="anim-bar">
-        <button type="button" class="btn c-green" onclick="showBanner('FREE HIT!', '#16a34a')">FREE HIT</button>
-        <button type="button" class="btn c-blue" onclick="showBanner('FOUR! 4 RUNS', '#2563eb')">FOUR</button>
-        <button type="button" class="btn c-green" onclick="showBanner('MAXIMUM! SIX!', '#15803d')">SIX</button>
-        <button type="button" class="btn c-red" onclick="showBanner('WICKET!', '#dc2626')">WICKET</button>
-        <button type="button" class="btn c-amber" onclick="showBanner('HAT-TRICK BALL!', '#d97706')">HAT-TRICK</button>
-        <button type="button" class="btn" onclick="resetBanner()">STOP</button>
+        <button type="button" class="btn c-green" data-ban="FREE HIT!" data-bg="#16a34a">FREE HIT</button>
+        <button type="button" class="btn c-blue" data-ban="FOUR! 4 RUNS" data-bg="#2563eb">FOUR</button>
+        <button type="button" class="btn c-green" data-ban="MAXIMUM! SIX!" data-bg="#15803d">SIX</button>
+        <button type="button" class="btn c-red" data-ban="WICKET!" data-bg="#dc2626">WICKET</button>
+        <button type="button" class="btn c-amber" data-ban="HAT-TRICK BALL!" data-bg="#d97706">HAT-TRICK</button>
+        <button type="button" class="btn" id="btn-stopBan">STOP</button>
       </div>
 
       <div class="decision-box">
         <span>Decision:</span>
-        <button type="button" class="btn c-amber" onclick="showBanner('DECISION PENDING', '#b45309')">PENDING</button>
-        <button type="button" class="btn c-red" onclick="showBanner('OUT', '#dc2626')">OUT</button>
-        <button type="button" class="btn c-green" onclick="showBanner('NOT OUT', '#16a34a')">NOT OUT</button>
+        <button type="button" class="btn c-amber" data-ban="DECISION PENDING" data-bg="#b45309">PENDING</button>
+        <button type="button" class="btn c-red" data-ban="OUT" data-bg="#dc2626">OUT</button>
+        <button type="button" class="btn c-green" data-ban="NOT OUT" data-bg="#16a34a">NOT OUT</button>
       </div>
 
       <div class="grid-2" style="margin-top:8px;">
         <input type="text" id="in-custom" placeholder="Custom message (e.g. Drinks Break)" />
-        <button type="button" class="btn c-blue" onclick="sendCustomBanner()">Display Custom Input</button>
+        <button type="button" class="btn c-blue" id="btn-customBan">Display Custom Input</button>
       </div>
     </div>
   </div>
 
   <script>
-    var KEY = "cricket_multi_page_v1";
-    var CLOUD_BASE = "https://keyvalue.immanuel.co/api/KeyVal";
-    var BASE_URL = "https://dikshan8877.github.io/Cricket-overlay-/overlay.html";
-    var undoStack = [];
-    var bannerText = "";
-    var bannerColor = "#dc2626";
+    (function() {
+      var KEY = "cricket_multi_page_v1";
+      var CLOUD_BASE = "https://keyvalue.immanuel.co/api/KeyVal";
+      var BASE_URL = "https://dikshan8877.github.io/Cricket-overlay-/overlay.html";
+      var undoStack = [];
+      var bannerText = "";
+      var bannerColor = "#dc2626";
 
-    var def = {
-      roomCode: "CRICKET2026",
-      overlayTheme: "classic",
-      col1: "#0b2c59",
-      col2: "#1e1b4b",
-      tourney: "Monsoon Cup T-10 Tournament",
-      stage: "Group Stage",
-      venue: "Green Park Stadium",
-      oversLimit: 10,
-      target: 0,
-      teamA: "Meghauna",
-      teamB: "Alauli",
-      tossText: "Meghauna - Bat",
-      batTeam: "Meghauna",
-      bowlTeam: "Alauli",
-      runs: 0, wickets: 0, balls: 0, extras: 0,
-      striker: "Batter 1", nonStriker: "Batter 2", bowler: "Bowler 1",
-      batters: [
-        { name: "Batter 1", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" },
-        { name: "Batter 2", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }
-      ],
-      bowlers: [{ name: "Bowler 1", balls: 0, r: 0, w: 0, m: 0 }],
-      thisOver: [], fow: [], teams: {}, points: {}, history: []
-    };
+      var def = {
+        roomCode: "CRICKET2026",
+        overlayTheme: "classic",
+        col1: "#0b2c59",
+        col2: "#1e1b4b",
+        tourney: "Monsoon Cup T-10 Tournament",
+        stage: "Group Stage",
+        venue: "Green Park Stadium",
+        oversLimit: 10,
+        target: 0,
+        teamA: "Meghauna",
+        teamB: "Alauli",
+        tossText: "Meghauna - Bat",
+        batTeam: "Meghauna",
+        bowlTeam: "Alauli",
+        runs: 0, wickets: 0, balls: 0, extras: 0,
+        striker: "Batter 1", nonStriker: "Batter 2", bowler: "Bowler 1",
+        batters: [
+          { name: "Batter 1", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" },
+          { name: "Batter 2", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }
+        ],
+        bowlers: [{ name: "Bowler 1", balls: 0, r: 0, w: 0, m: 0 }],
+        thisOver: [], fow: [], teams: {}, points: {}, history: []
+      };
 
-    function sanitizeRoom(code) {
-      var clean = String(code || "").replace(/[^a-zA-Z0-9_-]/g, "").toUpperCase();
-      return clean || "CRICKET2026";
-    }
-
-    function loadData() {
-      var obj = JSON.parse(JSON.stringify(def));
-      try {
-        var raw = localStorage.getItem(KEY);
-        if (raw) {
-          var p = JSON.parse(raw);
-          for (var k in obj) {
-            if (p[k] !== undefined && p[k] !== null) obj[k] = p[k];
-          }
-        }
-      } catch (e) {}
-      obj.roomCode = sanitizeRoom(obj.roomCode);
-      if (!obj.teams || typeof obj.teams !== "object") obj.teams = {};
-      return obj;
-    }
-
-    var d = loadData();
-
-    function getTeamList(tName) {
-      if (!tName || !d.teams || !d.teams[tName]) return [];
-      if (Array.isArray(d.teams[tName])) return d.teams[tName];
-      if (Array.isArray(d.teams[tName].players)) return d.teams[tName].players;
-      return [];
-    }
-
-    function addPlayerToTeam(role) {
-      var isBat = (role === "bat");
-      var tName = isBat ? (d.batTeam || d.teamA) : (d.bowlTeam || d.teamB);
-      var inp = document.getElementById(isBat ? "in-addBatPlayer" : "in-addBowlPlayer");
-      var nm = inp.value.trim();
-      if (!nm) return;
-
-      if (!d.teams[tName] || Array.isArray(d.teams[tName])) {
-        var prevArr = Array.isArray(d.teams[tName]) ? d.teams[tName] : [];
-        d.teams[tName] = { captain: "Player 1", players: prevArr };
-      }
-      if (d.teams[tName].players.indexOf(nm) === -1) {
-        d.teams[tName].players.push(nm);
+      function sanitizeRoom(code) {
+        var clean = String(code || "").replace(/[^a-zA-Z0-9_-]/g, "").toUpperCase();
+        return clean || "CRICKET2026";
       }
 
-      if (isBat) {
-        if (d.batters[0].name === "Batter 1") {
-          d.batters[0].name = nm;
-          d.striker = nm;
-        } else if (d.batters[1] && d.batters[1].name === "Batter 2") {
-          d.batters[1].name = nm;
-          d.nonStriker = nm;
-        }
-      } else {
-        if (!d.bowler || d.bowler === "Bowler 1") {
-          d.bowler = nm;
-          if (d.bowlers[0]) d.bowlers
+      function loadData() {
+        var obj = JSON.parse(JSON.stringify(def));
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && typeof p === "object") {
+              for (var k in obj) {
+                if (p[k] !== undefined && p[k] !== null) obj[k] = p[k];
+              }
     
