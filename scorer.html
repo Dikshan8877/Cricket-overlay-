@@ -73,7 +73,6 @@
       border: 1px solid rgba(255, 255, 255, 0.15);
     }
     .p-ctrl { background: linear-gradient(135deg, #1d4ed8, #4338ca); }
-    .p-ply { background: linear-gradient(135deg, #059669, #047857); }
     .p-anim { background: #0f172a; border-color: #334155; }
 
     .p-title { text-align: center; font-weight: 900; font-size: 13px; letter-spacing: 0.6px; margin-bottom: 8px; text-transform: uppercase; }
@@ -94,37 +93,37 @@
     .cbtn.c6 { background: #16a34a; }
     .cbtn.cw { background: #dc2626; }
 
-    .add-player-row {
-      display: flex; gap: 6px; align-items: center; background: #071326;
+    .status-line { font-size: 11px; color: #fde047; margin-top: 6px; text-align: center; }
+
+    /* Popup Modal for Players & Start Inning */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88);
+      z-index: 999; align-items: center; justify-content: center; padding: 12px; overflow-y: auto;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 480px; background: #0f172a; border: 2px solid #10b981;
+      border-radius: 12px; padding: 16px; max-height: 92vh; overflow-y: auto;
+    }
+    .m-head { font-size: 16px; font-weight: 900; color: #34d399; text-align: center; margin-bottom: 10px; }
+    .add-row {
+      display: flex; gap: 6px; align-items: center; background: #061224;
       border: 1px solid #334155; border-radius: 8px; padding: 6px 8px; margin-top: 6px;
     }
-    .add-player-row input {
-      flex: 1; background: transparent; border: none; color: #fff; font-size: 13px; padding: 4px; outline: none;
+    .add-row input {
+      flex: 1; background: transparent; border: none; color: #fff; font-size: 13px; padding: 4px; outline: none; margin-top: 0;
     }
-    .cnt-badge {
-      background: #1e293b; border: 1px solid #475569; color: #e2e8f0;
-      padding: 6px 9px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    .cnt-pill {
+      background: #1e293b; color: #e2e8f0; padding: 6px 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 800; white-space: nowrap;
     }
-
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+    .m-team-lbl { text-align: center; font-size: 14px; font-weight: 900; color: #fde047; margin-top: 12px; }
+    .lbl { font-size: 11px; color: #cbd5e1; font-weight: 700; display: block; margin-top: 8px; }
     input[type="text"], select {
       width: 100%; padding: 8px; border-radius: 7px; border: 1px solid #334155;
       background: #061224; color: #fff; font-size: 13px; margin-top: 4px;
     }
-    .lbl { font-size: 11px; color: #cbd5e1; font-weight: 700; display: block; margin-top: 6px; }
-    .status-line { font-size: 11px; color: #fde047; margin-top: 6px; text-align: center; }
-
-    .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
-      z-index: 999; align-items: center; justify-content: center; padding: 12px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 440px; background: #065f46; border: 2px solid #34d399;
-      border-radius: 12px; padding: 16px;
-    }
-    .m-team-lbl { text-align: center; font-size: 15px; font-weight: 900; color: #fde047; margin-top: 8px; }
+    .sq-note { font-size: 11px; color: #6ee7b7; margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -181,7 +180,7 @@
 
     <div class="top-actions">
       <button type="button" class="y" onclick="clearBan()">Default</button>
-      <button type="button" class="a" onclick="openInningModal()">Start 1st Inning</button>
+      <button type="button" class="g" onclick="openSetupPopup()">Players & Start Inning</button>
       <button type="button" class="t" onclick="swapBatters()">Swap Batter</button>
       <button type="button" class="r" onclick="retireBat()">Retire Batter</button>
       <button type="button" class="p" onclick="undoLast()">Undo</button>
@@ -207,41 +206,6 @@
     </div>
   </div>
 
-  <div class="panel p-ply">
-    <div class="p-title">Player Management</div>
-
-    <div class="add-player-row">
-      <input type="text" id="p-in1" placeholder="ADD PLAYER TO TEAM 1" onkeydown="if(event.key==='Enter')addPly(1)" />
-      <button type="button" class="y" onclick="addPly(1)">+ Add</button>
-      <span class="cnt-badge" id="p-cnt1">Players (0)</span>
-    </div>
-
-    <div class="add-player-row">
-      <input type="text" id="p-in2" placeholder="ADD PLAYER TO TEAM 2" onkeydown="if(event.key==='Enter')addPly(2)" />
-      <button type="button" class="y" onclick="addPly(2)">+ Add</button>
-      <span class="cnt-badge" id="p-cnt2">Players (0)</span>
-    </div>
-
-    <div class="grid2">
-      <div>
-        <span class="lbl">Striker</span>
-        <select id="sel-striker" onchange="setSlot('s1', this.value)"></select>
-      </div>
-      <div>
-        <span class="lbl">Non-Striker</span>
-        <select id="sel-nonstriker" onchange="setSlot('s2', this.value)"></select>
-      </div>
-      <div>
-        <span class="lbl">Bowler</span>
-        <select id="sel-bowler" onchange="setSlot('bo', this.value)"></select>
-      </div>
-      <div>
-        <span class="lbl">Live Room Code (English A-Z, 0-9)</span>
-        <input type="text" id="p-room" onchange="setRoom(this.value)" />
-      </div>
-    </div>
-  </div>
-
   <div class="panel p-anim">
     <div class="p-title">Animations & Decision</div>
     <div class="top-actions">
@@ -260,24 +224,41 @@
   </div>
 </div>
 
-<div class="modal-bg" id="inningModal">
+<!-- Popup Modal: Add Players + Choose Striker/Non-Striker/Bowler + Start Inning -->
+<div class="modal-bg open" id="setupPopup">
   <div class="modal-card">
-    <div class="m-team-lbl" id="m-batLbl">Batting Team</div>
+    <div class="m-head">Players & Start Inning</div>
+
+    <div class="add-row">
+      <input type="text" id="pop-in1" placeholder="ADD PLAYER TO TEAM 1" onkeydown="if(event.key==='Enter')addPopPlayer(1)" />
+      <button type="button" class="y" onclick="addPopPlayer(1)">+ Add</button>
+      <span class="cnt-pill" id="pop-cnt1">Players (0)</span>
+    </div>
+    <div class="sq-note" id="pop-sq1"></div>
+
+    <div class="add-row">
+      <input type="text" id="pop-in2" placeholder="ADD PLAYER TO TEAM 2" onkeydown="if(event.key==='Enter')addPopPlayer(2)" />
+      <button type="button" class="y" onclick="addPopPlayer(2)">+ Add</button>
+      <span class="cnt-pill" id="pop-cnt2">Players (0)</span>
+    </div>
+    <div class="sq-note" id="pop-sq2"></div>
+
+    <div class="m-team-lbl" id="pop-batLbl">Batting Team</div>
     <span class="lbl">Striker</span>
-    <input type="text" id="m-s1" list="dl-bat" placeholder="Enter or select Striker" />
+    <select id="pop-s1"></select>
     <span class="lbl">Non-Striker</span>
-    <input type="text" id="m-s2" list="dl-bat" placeholder="Enter or select Non-Striker" />
+    <select id="pop-s2"></select>
 
-    <div class="m-team-lbl" id="m-bowlLbl">Bowling Team</div>
+    <div class="m-team-lbl" id="pop-bowlLbl">Bowling Team</div>
     <span class="lbl">Bowler</span>
-    <input type="text" id="m-bo" list="dl-bowl" placeholder="Enter or select Bowler" />
+    <select id="pop-bo"></select>
 
-    <datalist id="dl-bat"></datalist>
-    <datalist id="dl-bowl"></datalist>
+    <span class="lbl">Live Room Code (English A-Z, 0-9)</span>
+    <input type="text" id="pop-room" placeholder="CRICKET2026" />
 
     <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;">
-      <button type="button" class="g" onclick="confirmInningStart()">Start 1st Inning</button>
-      <button type="button" class="r" onclick="closeInningModal()">Cancel</button>
+      <button type="button" class="g" onclick="startFromPopup()">Start Inning</button>
+      <button type="button" class="b" onclick="closeSetupPopup()">Close</button>
     </div>
   </div>
 </div>
@@ -376,12 +357,35 @@ function fillSelect(id, list, cur) {
   } catch (e) {}
 }
 
+function renderPopupFields() {
+  try {
+    var sq1 = getSq(d.teamA), sq2 = getSq(d.teamB);
+    var batSq = getSq(d.batTeam), bowlSq = getSq(d.bowlTeam);
+    var s1 = d.batters[0], s2 = d.batters[1], bo = getBo();
+
+    document.getElementById("pop-in1").placeholder = "ADD PLAYER TO " + String(d.teamA).toUpperCase();
+    document.getElementById("pop-in2").placeholder = "ADD PLAYER TO " + String(d.teamB).toUpperCase();
+    document.getElementById("pop-cnt1").textContent = String(d.teamA).slice(0, 7) + "... Players (" + sq1.length + ")";
+    document.getElementById("pop-cnt2").textContent = String(d.teamB).slice(0, 7) + "... Players (" + sq2.length + ")";
+    document.getElementById("pop-sq1").textContent = sq1.length ? (d.teamA + ": " + sq1.join(", ")) : "";
+    document.getElementById("pop-sq2").textContent = sq2.length ? (d.teamB + ": " + sq2.join(", ")) : "";
+
+    document.getElementById("pop-batLbl").textContent = d.batTeam + " (Batting)";
+    document.getElementById("pop-bowlLbl").textContent = d.bowlTeam + " (Bowling)";
+
+    fillSelect("pop-s1", batSq, s1.name);
+    fillSelect("pop-s2", batSq, s2.name);
+    fillSelect("pop-bo", bowlSq, bo.name);
+
+    if (document.activeElement !== document.getElementById("pop-room")) {
+      document.getElementById("pop-room").value = d.roomCode;
+    }
+  } catch (e) {}
+}
+
 function renderUI(msg) {
   try {
     var s1 = d.batters[0], s2 = d.batters[1], bo = getBo();
-    var sq1 = getSq(d.teamA), sq2 = getSq(d.teamB);
-    var batSq = getSq(d.batTeam), bowlSq = getSq(d.bowlTeam);
-
     document.getElementById("h-t1").textContent = d.teamA;
     document.getElementById("h-t2").textContent = d.teamB;
     document.getElementById("h-toss").textContent = d.tossText || (d.batTeam + " BATTING FIRST");
@@ -394,19 +398,6 @@ function renderUI(msg) {
     document.getElementById("h-maxOv").textContent = d.oversLimit;
     document.getElementById("h-bo").textContent = bo.name;
     document.getElementById("h-bowrk").textContent = bo.w + " - " + bo.r + " (" + fmtOv(bo.balls) + ")";
-
-    document.getElementById("p-in1").placeholder = "ADD PLAYER TO " + String(d.teamA).toUpperCase();
-    document.getElementById("p-in2").placeholder = "ADD PLAYER TO " + String(d.teamB).toUpperCase();
-    document.getElementById("p-cnt1").textContent = String(d.teamA).slice(0, 7) + "... Players (" + sq1.length + ")";
-    document.getElementById("p-cnt2").textContent = String(d.teamB).slice(0, 7) + "... Players (" + sq2.length + ")";
-
-    fillSelect("sel-striker", batSq, s1.name);
-    fillSelect("sel-nonstriker", batSq, s2.name);
-    fillSelect("sel-bowler", bowlSq, bo.name);
-
-    if (document.activeElement !== document.getElementById("p-room")) {
-      document.getElementById("p-room").value = d.roomCode;
-    }
 
     document.getElementById("h-dots").innerHTML = d.thisOver.map(function(x) {
       var cls = "bdot";
@@ -422,39 +413,47 @@ function renderUI(msg) {
     else { bEl.style.display = "none"; }
 
     if (msg) document.getElementById("h-status").textContent = msg;
+    renderPopupFields();
   } catch (e) {}
 }
 
-function addPly(idx) {
+function openSetupPopup() {
+  renderPopupFields();
+  document.getElementById("setupPopup").className = "modal-bg open";
+}
+
+function closeSetupPopup() {
+  document.getElementById("setupPopup").className = "modal-bg";
+}
+
+function addPopPlayer(idx) {
   try {
     var team = (idx === 1) ? d.teamA : d.teamB;
-    var inp = document.getElementById(idx === 1 ? "p-in1" : "p-in2");
+    var inp = document.getElementById(idx === 1 ? "pop-in1" : "pop-in2");
     var nm = inp.value.trim();
-    if (!nm) { renderUI("Please enter a player name"); return; }
+    if (!nm) return;
     if (!d.teams[team] || Array.isArray(d.teams[team])) {
       d.teams[team] = { players: Array.isArray(d.teams[team]) ? d.teams[team] : [] };
     }
     if (d.teams[team].players.indexOf(nm) === -1) d.teams[team].players.push(nm);
     inp.value = "";
-    saveAll("Added player: " + nm);
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+    renderPopupFields();
+    renderUI("Added " + nm + " to " + team);
   } catch (e) {}
 }
 
-function setSlot(slot, nm) {
+function startFromPopup() {
   try {
-    if (!nm) return;
-    if (slot === "s1") { d.batters[0] = { name: nm, r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }; d.striker = nm; }
-    else if (slot === "s2") { d.batters[1] = { name: nm, r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }; d.nonStriker = nm; }
-    else if (slot === "bo") { d.bowler = nm; getBo(); }
-    saveAll("Updated selection: " + nm);
-  } catch (e) {}
-}
+    var s1n = document.getElementById("pop-s1").value || d.batters[0].name;
+    var s2n = document.getElementById("pop-s2").value || d.batters[1].name;
+    var bon = document.getElementById("pop-bo").value || d.bowler;
+    var rm = cleanRoom(document.getElementById("pop-room").value);
 
-function openInningModal() {
-  try {
-    document.getElementById("m-batLbl").textContent = d.batTeam;
-    document.getElementById("m-bowlLbl").textContent = d.bowlTeam;
-    document.getElementById("m-s1").value = "";
-    document.getElementById("m-s2").value = "";
-    document.getElementById("m-bo").value = "";
-    document.getElementById("dl-bat").innerHTML = getSq(d.batTeam).map(function(
+    d.roomCode = rm;
+    d.batters[0] = { name: s1n, r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" };
+    d.batters[1] = { name: s2n, r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" };
+    d.striker = s1n;
+    d.nonStriker = s2n;
+    d.bowler = bon;
+    d.bowlers 
