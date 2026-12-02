@@ -332,13 +332,15 @@ if (!Array.isArray(d.thisOver)) d.thisOver = [];
 function fmtOv(b) { return Math.floor((Number(b) || 0) / 6) + "." + ((Number(b) || 0) % 6); }
 
 function getSq(team) {
-  var t = d.teams[team];
-  if (!t) return [];
-  return Array.isArray(t) ? t : (Array.isArray(t.players) ? t.players : []);
+  try {
+    var t = d.teams[team];
+    if (!t) return [];
+    return Array.isArray(t) ? t : (Array.isArray(t.players) ? t.players : []);
+  } catch (e) { return []; }
 }
 
 function getBo() {
-  for (var i = 0; i < d.bowlers.length; i++) if (d.bowlers[i].name === d.bowler) return d.bowlers[i];
+  for (var i = 0; i < d.bowlers.length; i++) if (d.bowlers[i] && d.bowlers[i].name === d.bowler) return d.bowlers[i];
   var o = { name: d.bowler || "Bowler 1", balls: 0, r: 0, w: 0, m: 0 };
   d.bowlers.push(o);
   return o;
@@ -364,16 +366,95 @@ function saveAll(msg) {
 }
 
 function fillSelect(id, list, cur) {
-  var arr = list.slice();
-  if (cur && arr.indexOf(cur) === -1) arr.unshift(cur);
-  if (!arr.length) arr = [cur || "Player 1"];
-  document.getElementById(id).innerHTML = arr.map(function(nm) {
-    return "<option value=\"" + String(nm).replace(/"/g, "&quot;") + "\"" + (nm === cur ? " selected" : "") + ">" + nm + "</option>";
-  }).join("");
+  try {
+    var arr = list.slice();
+    if (cur && arr.indexOf(cur) === -1) arr.unshift(cur);
+    if (!arr.length) arr = [cur || "Player 1"];
+    document.getElementById(id).innerHTML = arr.map(function(nm) {
+      return "<option value=\"" + String(nm).replace(/"/g, "&quot;") + "\"" + (nm === cur ? " selected" : "") + ">" + nm + "</option>";
+    }).join("");
+  } catch (e) {}
 }
 
 function renderUI(msg) {
-  var s1 = d.batters[0], s2 = d.batters[1], bo = getBo();
-  var sq1 = getSq(d.teamA), sq2 = getSq(d.teamB);
-  var batSq = getSq(d
-  
+  try {
+    var s1 = d.batters[0], s2 = d.batters[1], bo = getBo();
+    var sq1 = getSq(d.teamA), sq2 = getSq(d.teamB);
+    var batSq = getSq(d.batTeam), bowlSq = getSq(d.bowlTeam);
+
+    document.getElementById("h-t1").textContent = d.teamA;
+    document.getElementById("h-t2").textContent = d.teamB;
+    document.getElementById("h-toss").textContent = d.tossText || (d.batTeam + " BATTING FIRST");
+    document.getElementById("h-s1").textContent = s1.name;
+    document.getElementById("h-s1rb").textContent = s1.r + " (" + s1.b + ")";
+    document.getElementById("h-s2").textContent = s2.name;
+    document.getElementById("h-s2rb").textContent = s2.r + " (" + s2.b + ")";
+    document.getElementById("h-score").textContent = d.runs + " - " + d.wickets;
+    document.getElementById("h-over").textContent = fmtOv(d.balls);
+    document.getElementById("h-maxOv").textContent = d.oversLimit;
+    document.getElementById("h-bo").textContent = bo.name;
+    document.getElementById("h-bowrk").textContent = bo.w + " - " + bo.r + " (" + fmtOv(bo.balls) + ")";
+
+    document.getElementById("p-in1").placeholder = "ADD PLAYER TO " + String(d.teamA).toUpperCase();
+    document.getElementById("p-in2").placeholder = "ADD PLAYER TO " + String(d.teamB).toUpperCase();
+    document.getElementById("p-cnt1").textContent = String(d.teamA).slice(0, 7) + "... Players (" + sq1.length + ")";
+    document.getElementById("p-cnt2").textContent = String(d.teamB).slice(0, 7) + "... Players (" + sq2.length + ")";
+
+    fillSelect("sel-striker", batSq, s1.name);
+    fillSelect("sel-nonstriker", batSq, s2.name);
+    fillSelect("sel-bowler", bowlSq, bo.name);
+
+    if (document.activeElement !== document.getElementById("p-room")) {
+      document.getElementById("p-room").value = d.roomCode;
+    }
+
+    document.getElementById("h-dots").innerHTML = d.thisOver.map(function(x) {
+      var cls = "bdot";
+      if (x === "4") cls += " b4";
+      else if (x === "6") cls += " b6";
+      else if (x === "W") cls += " bw";
+      else if (/WD|NB|B|LB/.test(x)) cls += " bex";
+      return "<span class='" + cls + "'>" + x + "</span>";
+    }).join("") || "<span style='color:#94a3b8;'>No deliveries yet</span>";
+
+    var bEl = document.getElementById("h-ban");
+    if (banText) { bEl.style.display = "block"; bEl.style.background = banBg; bEl.textContent = banText; }
+    else { bEl.style.display = "none"; }
+
+    if (msg) document.getElementById("h-status").textContent = msg;
+  } catch (e) {}
+}
+
+function addPly(idx) {
+  try {
+    var team = (idx === 1) ? d.teamA : d.teamB;
+    var inp = document.getElementById(idx === 1 ? "p-in1" : "p-in2");
+    var nm = inp.value.trim();
+    if (!nm) { renderUI("Please enter a player name"); return; }
+    if (!d.teams[team] || Array.isArray(d.teams[team])) {
+      d.teams[team] = { players: Array.isArray(d.teams[team]) ? d.teams[team] : [] };
+    }
+    if (d.teams[team].players.indexOf(nm) === -1) d.teams[team].players.push(nm);
+    inp.value = "";
+    saveAll("Added player: " + nm);
+  } catch (e) {}
+}
+
+function setSlot(slot, nm) {
+  try {
+    if (!nm) return;
+    if (slot === "s1") { d.batters[0] = { name: nm, r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }; d.striker = nm; }
+    else if (slot === "s2") { d.batters[1] = { name: nm, r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }; d.nonStriker = nm; }
+    else if (slot === "bo") { d.bowler = nm; getBo(); }
+    saveAll("Updated selection: " + nm);
+  } catch (e) {}
+}
+
+function openInningModal() {
+  try {
+    document.getElementById("m-batLbl").textContent = d.batTeam;
+    document.getElementById("m-bowlLbl").textContent = d.bowlTeam;
+    document.getElementById("m-s1").value = "";
+    document.getElementById("m-s2").value = "";
+    document.getElementById("m-bo").value = "";
+    document.getElementById("dl-bat").innerHTML = getSq(d.batTeam).map(function(
