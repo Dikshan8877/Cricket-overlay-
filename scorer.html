@@ -114,16 +114,17 @@
       flex: 1; background: transparent; border: none; color: #fff; font-size: 13px; padding: 4px; outline: none; margin-top: 0;
     }
     .cnt-pill {
-      background: #1e293b; color: #e2e8f0; padding: 6px 8px; border-radius: 6px;
+      background: #1e293b; color: #fde047; padding: 6px 8px; border-radius: 6px;
       font-size: 11px; font-weight: 800; white-space: nowrap;
     }
     .m-team-lbl { text-align: center; font-size: 14px; font-weight: 900; color: #fde047; margin-top: 12px; }
     .lbl { font-size: 11px; color: #cbd5e1; font-weight: 700; display: block; margin-top: 8px; }
     input[type="text"], select {
-      width: 100%; padding: 8px; border-radius: 7px; border: 1px solid #334155;
-      background: #061224; color: #fff; font-size: 13px; margin-top: 4px;
+      width: 100%; padding: 8px; border-radius: 7px; border: 1px solid #475569;
+      background: #061224; color: #ffffff; font-size: 13px; margin-top: 4px;
     }
-    .sq-note { font-size: 11px; color: #6ee7b7; margin-top: 4px; }
+    option { background: #061224; color: #ffffff; }
+    .sq-note { font-size: 11px; color: #6ee7b7; margin-top: 4px; min-height: 14px; }
   </style>
 </head>
 <body>
@@ -295,9 +296,14 @@ try {
 } catch (e) {}
 
 function cleanRoom(s) {
-  return String(s || "").replace(/[^a-zA-Z0-9_-]/g, "").toUpperCase() || "CRICKET2026";
+  var c = String(s || "").replace(/[^a-zA-Z0-9_-]/g, "").toUpperCase();
+  return c || "CRICKET2026";
 }
 d.roomCode = cleanRoom(d.roomCode);
+if (!d.teamA) d.teamA = "TEAM 1";
+if (!d.teamB) d.teamB = "TEAM 2";
+if (!d.batTeam) d.batTeam = d.teamB;
+if (!d.bowlTeam) d.bowlTeam = d.teamA;
 if (!d.teams || typeof d.teams !== "object" || Array.isArray(d.teams)) d.teams = {};
 if (!Array.isArray(d.batters) || d.batters.length < 2) {
   d.batters = [
@@ -313,11 +319,11 @@ if (!Array.isArray(d.thisOver)) d.thisOver = [];
 function fmtOv(b) { return Math.floor((Number(b) || 0) / 6) + "." + ((Number(b) || 0) % 6); }
 
 function getSq(team) {
-  try {
-    var t = d.teams[team];
-    if (!t) return [];
-    return Array.isArray(t) ? t : (Array.isArray(t.players) ? t.players : []);
-  } catch (e) { return []; }
+  var t = d.teams[team];
+  if (!t) return [];
+  if (Array.isArray(t)) return t;
+  if (t && Array.isArray(t.players)) return t.players;
+  return [];
 }
 
 function getBo() {
@@ -340,81 +346,107 @@ function syncCloud() {
   } catch (e) {}
 }
 
-function saveAll(msg) {
+function persistOnly() {
   try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+}
+
+function saveAll(msg) {
+  persistOnly();
   renderUI(msg);
   syncCloud();
 }
 
 function fillSelect(id, list, cur) {
-  try {
-    var arr = list.slice();
-    if (cur && arr.indexOf(cur) === -1) arr.unshift(cur);
-    if (!arr.length) arr = [cur || "Player 1"];
-    document.getElementById(id).innerHTML = arr.map(function(nm) {
-      return "<option value=\"" + String(nm).replace(/"/g, "&quot;") + "\"" + (nm === cur ? " selected" : "") + ">" + nm + "</option>";
-    }).join("");
-  } catch (e) {}
+  var sel = document.getElementById(id);
+  if (!sel) return;
+  var arr = list.slice();
+  if (cur && arr.indexOf(cur) === -1) arr.unshift(cur);
+  if (!arr.length) arr = [cur || "Select Player"];
+  sel.innerHTML = "";
+  for (var i = 0; i < arr.length; i++) {
+    var opt = document.createElement("option");
+    opt.value = arr[i];
+    opt.textContent = arr[i];
+    if (arr[i] === cur) opt.selected = true;
+    sel.appendChild(opt);
+  }
 }
 
 function renderPopupFields() {
-  try {
-    var sq1 = getSq(d.teamA), sq2 = getSq(d.teamB);
-    var batSq = getSq(d.batTeam), bowlSq = getSq(d.bowlTeam);
-    var s1 = d.batters[0], s2 = d.batters[1], bo = getBo();
+  var sq1 = getSq(d.teamA);
+  var sq2 = getSq(d.teamB);
+  var batSq = getSq(d.batTeam);
+  var bowlSq = getSq(d.bowlTeam);
+  var s1 = d.batters[0], s2 = d.batters[1], bo = getBo();
 
-    document.getElementById("pop-in1").placeholder = "ADD PLAYER TO " + String(d.teamA).toUpperCase();
-    document.getElementById("pop-in2").placeholder = "ADD PLAYER TO " + String(d.teamB).toUpperCase();
-    document.getElementById("pop-cnt1").textContent = String(d.teamA).slice(0, 7) + "... Players (" + sq1.length + ")";
-    document.getElementById("pop-cnt2").textContent = String(d.teamB).slice(0, 7) + "... Players (" + sq2.length + ")";
-    document.getElementById("pop-sq1").textContent = sq1.length ? (d.teamA + ": " + sq1.join(", ")) : "";
-    document.getElementById("pop-sq2").textContent = sq2.length ? (d.teamB + ": " + sq2.join(", ")) : "";
+  document.getElementById("pop-in1").placeholder = "ADD PLAYER TO " + String(d.teamA).toUpperCase();
+  document.getElementById("pop-in2").placeholder = "ADD PLAYER TO " + String(d.teamB).toUpperCase();
+  document.getElementById("pop-cnt1").textContent = String(d.teamA).slice(0, 7) + "... Players (" + sq1.length + ")";
+  document.getElementById("pop-cnt2").textContent = String(d.teamB).slice(0, 7) + "... Players (" + sq2.length + ")";
+  document.getElementById("pop-sq1").textContent = sq1.length ? (d.teamA + ": " + sq1.join(", ")) : "";
+  document.getElementById("pop-sq2").textContent = sq2.length ? (d.teamB + ": " + sq2.join(", ")) : "";
 
-    document.getElementById("pop-batLbl").textContent = d.batTeam + " (Batting)";
-    document.getElementById("pop-bowlLbl").textContent = d.bowlTeam + " (Bowling)";
+  document.getElementById("pop-batLbl").textContent = d.batTeam + " (Batting)";
+  document.getElementById("pop-bowlLbl").textContent = d.bowlTeam + " (Bowling)";
 
-    fillSelect("pop-s1", batSq, s1.name);
-    fillSelect("pop-s2", batSq, s2.name);
-    fillSelect("pop-bo", bowlSq, bo.name);
+  fillSelect("pop-s1", batSq, s1.name);
+  fillSelect("pop-s2", batSq, s2.name);
+  fillSelect("pop-bo", bowlSq, bo.name);
 
-    if (document.activeElement !== document.getElementById("pop-room")) {
-      document.getElementById("pop-room").value = d.roomCode;
-    }
-  } catch (e) {}
+  if (document.activeElement !== document.getElementById("pop-room")) {
+    document.getElementById("pop-room").value = d.roomCode;
+  }
 }
 
 function renderUI(msg) {
-  try {
-    var s1 = d.batters[0], s2 = d.batters[1], bo = getBo();
-    document.getElementById("h-t1").textContent = d.teamA;
-    document.getElementById("h-t2").textContent = d.teamB;
-    document.getElementById("h-toss").textContent = d.tossText || (d.batTeam + " BATTING FIRST");
-    document.getElementById("h-s1").textContent = s1.name;
-    document.getElementById("h-s1rb").textContent = s1.r + " (" + s1.b + ")";
-    document.getElementById("h-s2").textContent = s2.name;
-    document.getElementById("h-s2rb").textContent = s2.r + " (" + s2.b + ")";
-    document.getElementById("h-score").textContent = d.runs + " - " + d.wickets;
-    document.getElementById("h-over").textContent = fmtOv(d.balls);
-    document.getElementById("h-maxOv").textContent = d.oversLimit;
-    document.getElementById("h-bo").textContent = bo.name;
-    document.getElementById("h-bowrk").textContent = bo.w + " - " + bo.r + " (" + fmtOv(bo.balls) + ")";
+  var s1 = d.batters[0], s2 = d.batters[1], bo = getBo();
+  document.getElementById("h-t1").textContent = d.teamA;
+  document.getElementById("h-t2").textContent = d.teamB;
+  document.getElementById("h-toss").textContent = d.tossText || (d.batTeam + " BATTING FIRST");
+  document.getElementById("h-s1").textContent = s1.name;
+  document.getElementById("h-s1rb").textContent = s1.r + " (" + s1.b + ")";
+  document.getElementById("h-s2").textContent = s2.name;
+  document.getElementById("h-s2rb").textContent = s2.r + " (" + s2.b + ")";
+  document.getElementById("h-score").textContent = d.runs + " - " + d.wickets;
+  document.getElementById("h-over").textContent = fmtOv(d.balls);
+  document.getElementById("h-maxOv").textContent = d.oversLimit;
+  document.getElementById("h-bo").textContent = bo.name;
+  document.getElementById("h-bowrk").textContent = bo.w + " - " + bo.r + " (" + fmtOv(bo.balls) + ")";
 
-    document.getElementById("h-dots").innerHTML = d.thisOver.map(function(x) {
-      var cls = "bdot";
-      if (x === "4") cls += " b4";
-      else if (x === "6") cls += " b6";
-      else if (x === "W") cls += " bw";
-      else if (/WD|NB|B|LB/.test(x)) cls += " bex";
-      return "<span class='" + cls + "'>" + x + "</span>";
-    }).join("") || "<span style='color:#94a3b8;'>No deliveries yet</span>";
+  document.getElementById("h-dots").innerHTML = d.thisOver.map(function(x) {
+    var cls = "bdot";
+    if (x === "4") cls += " b4";
+    else if (x === "6") cls += " b6";
+    else if (x === "W") cls += " bw";
+    else if (/WD|NB|B|LB/.test(x)) cls += " bex";
+    return "<span class='" + cls + "'>" + x + "</span>";
+  }).join("") || "<span style='color:#94a3b8;'>No deliveries yet</span>";
 
-    var bEl = document.getElementById("h-ban");
-    if (banText) { bEl.style.display = "block"; bEl.style.background = banBg; bEl.textContent = banText; }
-    else { bEl.style.display = "none"; }
+  var bEl = document.getElementById("h-ban");
+  if (banText) { bEl.style.display = "block"; bEl.style.background = banBg; bEl.textContent = banText; }
+  else { bEl.style.display = "none"; }
 
-    if (msg) document.getElementById("h-status").textContent = msg;
-    renderPopupFields();
-  } catch (e) {}
+  if (msg) document.getElementById("h-status").textContent = msg;
+  renderPopupFields();
+}
+
+function addPopPlayer(idx) {
+  var team = (idx === 1) ? d.teamA : d.teamB;
+  var inp = document.getElementById(idx === 1 ? "pop-in1" : "pop-in2");
+  var nm = inp.value.trim();
+  if (!nm) return;
+
+  if (!d.teams[team] || Array.isArray(d.teams[team])) {
+    d.teams[team] = { players: Array.isArray(d.teams[team]) ? d.teams[team].slice() : [] };
+  }
+  if (d.teams[team].players.indexOf(nm) === -1) {
+    d.teams[team].players.push(nm);
+  }
+
+  inp.value = "";
+  persistOnly();
+  renderPopupFields();
+  document.getElementById("h-status").textContent = "Added " + nm + " to " + team;
 }
 
 function openSetupPopup() {
@@ -426,34 +458,12 @@ function closeSetupPopup() {
   document.getElementById("setupPopup").className = "modal-bg";
 }
 
-function addPopPlayer(idx) {
-  try {
-    var team = (idx === 1) ? d.teamA : d.teamB;
-    var inp = document.getElementById(idx === 1 ? "pop-in1" : "pop-in2");
-    var nm = inp.value.trim();
-    if (!nm) return;
-    if (!d.teams[team] || Array.isArray(d.teams[team])) {
-      d.teams[team] = { players: Array.isArray(d.teams[team]) ? d.teams[team] : [] };
-    }
-    if (d.teams[team].players.indexOf(nm) === -1) d.teams[team].players.push(nm);
-    inp.value = "";
-    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
-    renderPopupFields();
-    renderUI("Added " + nm + " to " + team);
-  } catch (e) {}
-}
-
 function startFromPopup() {
-  try {
-    var s1n = document.getElementById("pop-s1").value || d.batters[0].name;
-    var s2n = document.getElementById("pop-s2").value || d.batters[1].name;
-    var bon = document.getElementById("pop-bo").value || d.bowler;
-    var rm = cleanRoom(document.getElementById("pop-room").value);
+  var s1n = document.getElementById("pop-s1").value;
+  var s2n = document.getElementById("pop-s2").value;
+  var bon = document.getElementById("pop-bo").value;
+  var rm = cleanRoom(document.getElementById("pop-room").value);
 
-    d.roomCode = rm;
-    d.batters[0] = { name: s1n, r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" };
-    d.batters[1] = { name: s2n, r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" };
-    d.striker = s1n;
-    d.nonStriker = s2n;
-    d.bowler = bon;
-    d.bowlers 
+  d.roomCode = rm;
+  if (s1n && s1n !== "Select Player") { d.batters[0].name = s1n; d.striker = s1n; }
+  if (s2n && s2n !== "Select Player") { d.batters[1].name = s2n; d.nonStriker 
