@@ -28,6 +28,16 @@
       background: #0f241e; border: 1px solid #23473d; border-radius: 10px; padding: 12px; margin-bottom: 12px;
     }
 
+    .sync-bar {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      background: #132c25; border: 1px solid #2a574b; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .sync-bar input {
+      width: 150px; padding: 6px 8px; border-radius: 6px; border: 1px solid #23473d;
+      background: #071310; color: #f59e0b; font-weight: bold; font-size: 12px;
+    }
+
     .score-box {
       background: #16332b; border: 1px solid #23473d; border-radius: 8px; padding: 10px; margin-bottom: 10px;
     }
@@ -90,6 +100,13 @@
     </div>
 
     <div class="card">
+      <div class="sync-bar">
+        <span><strong>Live Room Code:</strong></span>
+        <input type="text" id="roomInput" onchange="setRoomCode(this.value)" />
+        <button class="act-b b-green" onclick="pushCloudNow()">Sync Now</button>
+        <span id="syncStatus" style="color:#9fb5ad;">Ready</span>
+      </div>
+
       <div class="score-box">
         <div class="score-head">
           <div>
@@ -173,10 +190,13 @@
 
   <script>
     var KEY = "cricket_multi_page_v1";
+    var CLOUD_BASE = "https://keyvalue.immanuel.co/api/KeyVal";
     var undoList = [];
     var alertMsg = "";
 
     var defaultData = {
+      roomCode: "CRICKET2026",
+      overlayTheme: "classic",
       tourney: "PREMIER CRICKET TOURNAMENT",
       stage: "Single Match",
       venue: "Local Ground",
@@ -225,6 +245,31 @@
 
     var d = loadD();
 
+    function cleanRoomKey(code) {
+      var c = (code || "CRICKET2026").replace(/[^a-zA-Z0-9_-]/g, "").toUpperCase();
+      return "CRK_ROOM_" + (c || "CRICKET2026");
+    }
+
+    function pushCloudNow() {
+      var roomKey = cleanRoomKey(d.roomCode);
+      var payload = encodeURIComponent(JSON.stringify(d));
+      document.getElementById("syncStatus").innerText = "Syncing...";
+      fetch(CLOUD_BASE + "/UpdateValue/" + roomKey + "/" + payload, { method: "POST" })
+        .then(function(res) {
+          if (!res.ok) throw new Error("err");
+          document.getElementById("syncStatus").innerText = "Live Synced (" + d.roomCode + ")";
+        })
+        .catch(function() {
+          document.getElementById("syncStatus").innerText = "Local Saved (Retry Sync)";
+        });
+    }
+
+    function setRoomCode(val) {
+      var clean = (val || "CRICKET2026").trim().toUpperCase();
+      d.roomCode = clean || "CRICKET2026";
+      saveD();
+    }
+
     function getTeamPlayers(teamName) {
       if (!d.teams || !d.teams[teamName]) return [];
       var tObj = d.teams[teamName];
@@ -264,6 +309,7 @@
     function saveD() {
       try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
       renderSc();
+      pushCloudNow();
     }
 
     function saveUndo() {
@@ -437,9 +483,7 @@
     }
 
     function renderSc() {
-      d = loadD();
-      ensureActivePlayers();
-
+      document.getElementById("roomInput").value = d.roomCode || "CRICKET2026";
       document.getElementById("sc-batTeam").innerText = d.batTeam;
       document.getElementById("sc-bowlTeam").innerText = d.bowlTeam;
       document.getElementById("sc-toss").innerText = d.tossText;
@@ -478,25 +522,5 @@
 
       document.getElementById("sc-batters").innerHTML =
         "<tr><td><span class='strike'>" + s.name + " *</span></td><td><strong>" + s.r + "</strong></td><td>" + s.b + "</td><td>" + s.f4 + "</td><td>" + s.f6 + "</td><td>" + calcSR(s.r, s.b) + "</td></tr>" +
-        "<tr><td>" + ns.name + "</td><td><strong>" + ns.r + "</strong></td><td>" + ns.b + "</td><td>" + ns.f4 + "</td><td>" + ns.f6 + "</td><td>" + calcSR(ns.r, ns.b) + "</td></tr>";
-
-      document.getElementById("sc-bowler").innerHTML =
-        "<tr><td><strong>" + bo.name + "</strong></td><td>" + fmtOv(bo.balls) + "</td><td>" + bo.r + "</td><td><strong>" + bo.w + "</strong></td><td>" + bo.m + "</td><td>" + calcECO(bo.r, bo.balls) + "</td></tr>";
-
-      var bHtml = "";
-      for (var i = 0; i < d.thisOver.length; i++) {
-        var x = d.thisOver[i];
-        var cls = "ball";
-        if (x === "4") cls += " b4";
-        else if (x === "6") cls += " b6";
-        else if (x === "W") cls += " bw";
-        else if (x === "WD" || x === "NB" || x === "B" || x === "LB") cls += " bex";
-        bHtml += "<span class='" + cls + "'>" + x + "</span>";
-      }
-      document.getElementById("sc-balls").innerHTML = bHtml || "<span style='font-size:12px;color:#9fb5ad;'>No balls in current over</span>";
-    }
-
-    renderSc();
-  </script>
-</body>
-</html>
+        "<tr><td>" + ns.name + "</td><td><strong>" + ns.r + "</strong></td><td>" + ns.b + "</td><td>" + ns.f4 + "</td><td>" +
+    
