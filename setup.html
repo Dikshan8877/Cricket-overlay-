@@ -1,1 +1,384 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Match, Teams & Player Status</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #071310; color: #f3f7f5; padding: 12px; }
+    .wrap { max-width: 860px; margin: 0 auto; }
+
+    .topbar {
+      background: #0d6e53;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topbar h1 { font-size: 17px; }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    a.btn, button {
+      padding: 8px 11px;
+      border-radius: 7px;
+      border: none;
+      font-weight: bold;
+      font-size: 12px;
+      text-decoration: none;
+      cursor: pointer;
+      color: #fff;
+      background: #1a3d33;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .b-gold { background: #f59e0b; color: #000; }
+    .b-green { background: #16a34a; }
+    .b-blue { background: #2563eb; }
+    .b-red { background: #dc2626; }
+
+    .card {
+      background: #0f241e;
+      border: 1px solid #23473d;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 13px; font-weight: bold; color: #f59e0b; margin-bottom: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 11px; color: #9fb5ad; margin-top: 6px; }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 3px;
+      border-radius: 6px;
+      border: 1px solid #23473d;
+      background: #071310;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 6px;
+      border-bottom: 1px solid #23473d;
+      gap: 8px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>Match, Teams & Player Status</h1>
+      <div class="nav-links">
+        <a class="btn" href="index.html">Home</a>
+        <a class="btn b-green" href="scorer.html">Live Scoring</a>
+        <a class="btn b-gold" href="overlay.html">Overlay & Stats</a>
+      </div>
+    </div>
+
+    <!-- 1. MATCH SETUP -->
+    <div class="card">
+      <div class="card-title"><span>Match Details Setup</span></div>
+      <div class="grid-2">
+        <div>
+          <label>Tournament Stage</label>
+          <select id="m-stage">
+            <option>Single Match</option>
+            <option>Group Stage</option>
+            <option>Quarter Finals</option>
+            <option>Semi Finals</option>
+            <option>Final</option>
+          </select>
+        </div>
+        <div>
+          <label>Venue</label>
+          <input type="text" id="m-venue" />
+        </div>
+        <div>
+          <label>Total Overs</label>
+          <input type="number" id="m-overs" min="1" max="50" />
+        </div>
+        <div>
+          <label>Target (0 for 1st Innings)</label>
+          <input type="number" id="m-target" min="0" />
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="b-green" onclick="saveMatchDetails()">Save Match Details</button>
+      </div>
+    </div>
+
+    <!-- 2. PLAYER STATUS SETUP -->
+    <div class="card">
+      <div class="card-title"><span>Player Status Setup (Active Players & Status)</span></div>
+      <div class="grid-2">
+        <div>
+          <label>Striker Name</label>
+          <input type="text" id="ps-striker" />
+        </div>
+        <div>
+          <label>Non-Striker Name</label>
+          <input type="text" id="ps-nonStriker" />
+        </div>
+        <div>
+          <label>Current Bowler</label>
+          <input type="text" id="ps-bowler" />
+        </div>
+        <div>
+          <label>Striker Status</label>
+          <select id="ps-strikerStatus">
+            <option value="Not Out">Not Out</option>
+            <option value="Out">Out</option>
+            <option value="Retired">Retired</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="b-blue" onclick="savePlayerStatus()">Update Player Status</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="card-title" style="margin-bottom:4px;"><span>Current Batting List Status</span></div>
+        <div id="batterStatusList"></div>
+      </div>
+    </div>
+
+    <!-- 3. TEAMS & PLAYERS SETUP -->
+    <div class="card">
+      <div class="card-title"><span>Teams & Squad Setup</span></div>
+      <div class="grid-2">
+        <div>
+          <label>Add New Team</label>
+          <input type="text" id="t-newName" placeholder="Team Name" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="b-green" style="width:100%;" onclick="addTeam()">Add Team</button>
+        </div>
+      </div>
+      <div id="teamsBox" style="margin-top:10px;"></div>
+
+      <hr style="border:none;border-top:1px solid #23473d;margin:12px 0;" />
+
+      <div class="card-title"><span>Squad Players — <span id="activeSquadTeam"></span></span></div>
+      <div class="grid-2">
+        <div>
+          <label>Add Player to Squad</label>
+          <input type="text" id="p-name" placeholder="Player Name" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="b-blue" style="width:100%;" onclick="addPlayer()">Add Player</button>
+        </div>
+      </div>
+      <div id="playersBox" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    var KEY = "cricket_multi_page_v1";
+
+    var defaultData = {
+      tourney: "PREMIER CRICKET TOURNAMENT",
+      stage: "Single Match",
+      venue: "Local Ground",
+      oversLimit: 10,
+      target: 0,
+      teamA: "TEAM A",
+      teamB: "TEAM B",
+      tossText: "TEAM A won the toss and elected to Bat first",
+      batTeam: "TEAM A",
+      bowlTeam: "TEAM B",
+      matchStarted: false,
+      runs: 0,
+      wickets: 0,
+      balls: 0,
+      extras: 0,
+      striker: "Batter 1",
+      nonStriker: "Batter 2",
+      bowler: "Bowler 1",
+      batters: [
+        { name: "Batter 1", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" },
+        { name: "Batter 2", r: 0, b: 0, f4: 0, f6: 0, status: "Not Out" }
+      ],
+      bowlers: [
+        { name: "Bowler 1", balls: 0, r: 0, w: 0, m: 0 }
+      ],
+      thisOver: [],
+      fow: [],
+      teams: {
+        "TEAM A": { captain: "Batter 1", players: ["Batter 1", "Batter 2", "Player 3"] },
+        "TEAM B": { captain: "Bowler 1", players: ["Bowler 1", "Bowler 2", "Player 3"] }
+      },
+      selectedSquadTeam: "TEAM A",
+      points: {},
+      history: []
+    };
+
+    function loadData() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          for (var k in defaultData) {
+            if (parsed[k] === undefined) parsed[k] = JSON.parse(JSON.stringify(defaultData[k]));
+          }
+          return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+
+    var d = loadData();
+    if (!d.selectedSquadTeam || !d.teams[d.selectedSquadTeam]) d.selectedSquadTeam = d.batTeam || "TEAM A";
+
+    function saveData() {
+      try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+      renderSetup();
+    }
+
+    function saveMatchDetails() {
+      d.stage = document.getElementById("m-stage").value;
+      d.venue = document.getElementById("m-venue").value.trim() || d.venue;
+      d.oversLimit = parseInt(document.getElementById("m-overs").value, 10) || 10;
+      d.target = parseInt(document.getElementById("m-target").value, 10) || 0;
+      saveData();
+      alert("मैच विवरण सेव हो गया!");
+    }
+
+    function savePlayerStatus() {
+      var sName = document.getElementById("ps-striker").value.trim() || "Batter 1";
+      var nsName = document.getElementById("ps-nonStriker").value.trim() || "Batter 2";
+      var bName = document.getElementById("ps-bowler").value.trim() || "Bowler 1";
+      var sStat = document.getElementById("ps-strikerStatus").value;
+
+      d.striker = sName;
+      d.nonStriker = nsName;
+      d.bowler = bName;
+
+      var foundS = false;
+      for (var i = 0; i < d.batters.length; i++) {
+        if (d.batters[i].name === sName) {
+          d.batters[i].status = sStat;
+          foundS = true;
+        }
+      }
+      if (!foundS && d.batters.length > 0) {
+        d.batters[0].name = sName;
+        d.batters[0].status = sStat;
+      }
+      if (d.batters.length > 1) {
+        d.batters[1].name = nsName;
+      }
+
+      var foundB = false;
+      for (var j = 0; j < d.bowlers.length; j++) {
+        if (d.bowlers[j].name === bName) foundB = true;
+      }
+      if (!foundB) {
+        d.bowlers.push({ name: bName, balls: 0, r: 0, w: 0, m: 0 });
+      }
+
+      saveData();
+      alert("Player Status अपडेट हो गया!");
+    }
+
+    function setBatterStatus(idx, st) {
+      d.batters[idx].status = st;
+      saveData();
+    }
+
+    function addTeam() {
+      var name = document.getElementById("t-newName").value.trim();
+      if (!name) return;
+      if (!d.teams[name]) d.teams[name] = { captain: "Player 1", players: [] };
+      d.selectedSquadTeam = name;
+      document.getElementById("t-newName").value = "";
+      saveData();
+    }
+
+    function pickSquadTeam(name) {
+      d.selectedSquadTeam = name;
+      saveData();
+    }
+
+    function setCap(name) {
+      var c = prompt("Captain का नाम लिखें:", d.teams[name].captain);
+      if (c && c.trim()) {
+        d.teams[name].captain = c.trim();
+        saveData();
+      }
+    }
+
+    function addPlayer() {
+      var p = document.getElementById("p-name").value.trim();
+      if (!p) return;
+      d.teams[d.selectedSquadTeam].players.push(p);
+      document.getElementById("p-name").value = "";
+      saveData();
+    }
+
+    function delPlayer(idx) {
+      d.teams[d.selectedSquadTeam].players.splice(idx, 1);
+      saveData();
+    }
+
+    function renderSetup() {
+      document.getElementById("m-stage").value = d.stage;
+      document.getElementById("m-venue").value = d.venue;
+      document.getElementById("m-overs").value = d.oversLimit;
+      document.getElementById("m-target").value = d.target;
+
+      document.getElementById("ps-striker").value = d.striker;
+      document.getElementById("ps-nonStriker").value = d.nonStriker;
+      document.getElementById("ps-bowler").value = d.bowler;
+
+      var activeBat = d.batters[0] || { status: "Not Out" };
+      document.getElementById("ps-strikerStatus").value = activeBat.status || "Not Out";
+
+      var bHtml = "";
+      for (var i = 0; i < d.batters.length; i++) {
+        var bt = d.batters[i];
+        bHtml += "<div class='row-item'><span><strong>" + bt.name + "</strong> (" + bt.r + " runs, " + bt.b + " balls)</span>" +
+          "<select style='width:auto;margin:0;padding:4px 8px;' onchange='setBatterStatus(" + i + ", this.value)'>" +
+          "<option value='Not Out'" + (bt.status === "Not Out" ? " selected" : "") + ">Not Out</option>" +
+          "<option value='Out'" + (bt.status === "Out" ? " selected" : "") + ">Out</option>" +
+          "<option value='Retired'" + (bt.status === "Retired" ? " selected" : "") + ">Retired</option>" +
+          "</select></div>";
+      }
+      document.getElementById("batterStatusList").innerHTML = bHtml;
+
+      var tHtml = "";
+      var tKeys = Object.keys(d.teams);
+      for (var t = 0; t < tKeys.length; t++) {
+        var tn = tKeys[t];
+        tHtml += "<div class='row-item'><span><strong>" + tn + "</strong> <small style='color:#9fb5ad;'>(Cap: " + d.teams[tn].captain + ")</small></span>" +
+          "<div style='display:flex;gap:6px;'><button class='b-blue' onclick=\"pickSquadTeam('" + tn.replace(/'/g, "\\'") + "')\">Squad</button>" +
+          "<button class='b-gold' onclick=\"setCap('" + tn.replace(/'/g, "\\'") + "')\">Captain</button></div></div>";
+      }
+      document.getElementById("teamsBox").innerHTML = tHtml;
+
+      var sq = d.teams[d.selectedSquadTeam] || { players: [] };
+      document.getElementById("activeSquadTeam").innerText = d.selectedSquadTeam;
+      var pHtml = "";
+      for (var p = 0; p < sq.players.length; p++) {
+        pHtml += "<div class='row-item'><span>" + (p + 1) + ". " + sq.players[p] + "</span>" +
+          "<button class='b-red' onclick='delPlayer(" + p + ")'>Delete</button></div>";
+      }
+      document.getElementById("playersBox").innerHTML = pHtml;
+    }
+
+    renderSetup();
+  </script>
+</body>
+  </html>
 
