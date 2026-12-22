@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MCC Live Overlay</title><link rel="stylesheet" href="overlay.css"></head>
+<body><div id="stage"></div><div id="err" class="err hidden"></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js';
+import {getDatabase,ref,onValue} from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js';
+const firebaseConfig={apiKey:'AIzaSyBznIOsiVkKuz6NAfkfit6VqU-SWc8waLM',authDomain:'mcc-score-42325.firebaseapp.com',databaseURL:'https://mcc-score-42325-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'mcc-score-42325',storageBucket:'mcc-score-42325.firebasestorage.app',messagingSenderId:'975549195987',appId:'1:975549195987:web:1038f5e1ea671ed2a6d626',measurementId:'G-WCJKRP7FRV'};
+const app=initializeApp(firebaseConfig),db=getDatabase(app);const q=new URLSearchParams(location.search);const design=Math.max(1,Math.min(22,Number(q.get('design')||1)));
+const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function fmtOvers(b){b=Number(b)||0;return Math.floor(b/6)+'.'+(b%6)}function rate(r,b){return b?(r/(b/6)).toFixed(2):'0.00'}
+function draw(root){const s=root?.state||root||{};const bats=s.batters||{};const bowlers=s.bowlers||{};const st=bats[s.striker]||{r:0,b:0,f4:0,f6:0};const ns=bats[s.nonStriker]||{r:0,b:0,f4:0,f6:0};const bw=bowlers[s.bowler]||{b:0,r:0,w:0,maiden:0};const crr=rate(s.score||0,s.balls||0);const rr=s.target&&s.maxOvers&&s.maxOvers*6>(s.balls||0)?((s.target-(s.score||0))/((s.maxOvers*6-(s.balls||0))/6)).toFixed(2):'—';const nrr=s.oppOvers?((s.score/(s.balls/6||1))-(s.oppScore/s.oppOvers)).toFixed(2):crr;const need=s.target?Math.max(0,s.target-(s.score||0)):'—';const hist=(s.history||[]).slice(-6).map(x=>`<i>${esc(x)}</i>`).join('');
+const html=`<div class="overlay d${design}"><div class="strip">
+<div class="logo"><b>MCC</b><small>MEGHAUNA<br>CRICKET CLUB</small></div>
+<div class="team"><strong>${esc(s.team||'MEGHAUNA')}</strong><span>VS ${esc(s.opponent||'ALAULI')}</span></div>
+<div class="score"><strong>${s.score||0}/${s.wickets||0}</strong><span>${fmtOvers(s.balls)} OVERS</span></div>
+<div class="players"><div class="p active"><span>★ ${esc(s.striker||'VIKASH SHARMA')}</span><b>${st.r||0}* <small>(${st.b||0})</small></b></div><div class="p"><span>${esc(s.nonStriker||'AJAY YADAV')}</span><b>${ns.r||0} <small>(${ns.b||0})</small></b></div></div>
+<div class="bowler"><strong>${esc(s.bowler||'SABIR ALAM')}</strong><span>${fmtOvers(bw.b)} • ${bw.r||0}/${bw.w||0} • Econ ${(bw.b?bw.r/(bw.b/6):0).toFixed(2)}</span></div>
+<div class="rates"><div><b>RR</b><strong>${rr}</strong></div><div><b>CRR</b><strong>${crr}</strong></div><div><b>NRR</b><strong>${nrr}</strong></div><div><b>NEED</b><strong>${need}</strong></div></div>
+</div><div class="last">${hist}</div></div>`;document.getElementById('stage').innerHTML=html}
+const fallback={state:{team:'MEGHAUNA',opponent:'ALAULI',score:128,wickets:4,balls:86,target:0,maxOvers:20,striker:'VIKASH SHARMA',nonStriker:'AJAY YADAV',bowler:'SABIR ALAM',batters:{'VIKASH SHARMA':{r:52,b:32,f4:5,f6:2},'AJAY YADAV':{r:34,b:28,f4:3,f6:1}},bowlers:{'SABIR ALAM':{b:14,r:24,w:1}},history:['1','4','0','6','W','2']}};
+draw(fallback);
+try{onValue(ref(db,'live_match_state'),snap=>{const v=snap.val();if(v)draw(v)})}catch(e){document.getElementById('err').textContent='Firebase overlay connection failed: '+e.message;document.getElementById('err').classList.remove('hidden')}
+</script></body></html>
