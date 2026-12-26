@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>MCC Live Broadcast Overlay</title><style>
+html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;background:transparent!important;overflow:hidden!important}
+body{font-family:Arial,Helvetica,sans-serif}
+#overlayRoot{position:fixed;inset:0;width:100%;height:100%;background:transparent!important;pointer-events:none;overflow:hidden}
+/* MCC FINAL BROADCAST LOWER-THIRD — same renderer in Preview + Fullscreen + Browser Source */
+.mcc-broadcast-stage{position:relative;width:100%;height:100%;min-height:100%;display:flex;align-items:flex-end;justify-content:center;background:transparent!important;overflow:hidden;font-family:Arial,Helvetica,sans-serif;}
+.mcc-broadcast{--h:112px;--gap:0;position:relative;width:min(100%,1700px);height:var(--h);display:grid;align-items:stretch;gap:0;color:#fff;font-weight:800;filter:drop-shadow(0 5px 9px rgba(0,0,0,.45));}
+.mcc-broadcast *{box-sizing:border-box}.mcc-broadcast .seg{min-width:0;display:flex;align-items:center;position:relative;overflow:hidden}.mcc-broadcast .logo{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;border:3px solid #ffd43b;background:radial-gradient(circle at 35% 30%,#fff 0 5%,#ffd43b 6% 10%,#073b77 11% 55%,#06172d 56%);color:#fff;font-size:22px;font-weight:1000;letter-spacing:-2px;box-shadow:0 0 0 2px #0b2446,0 0 12px rgba(255,212,59,.55)}
+.mcc-broadcast .team{padding:8px 14px;gap:10px}.mcc-broadcast .team .small{font-size:11px;opacity:.85;letter-spacing:.7px}.mcc-broadcast .team .name{font-size:20px;line-height:1.02}.mcc-broadcast .score{justify-content:center;flex-direction:column;padding:5px 14px;text-align:center}.mcc-broadcast .score .big{font-size:38px;line-height:.9;letter-spacing:-1px}.mcc-broadcast .score .sub{font-size:13px;margin-top:6px;letter-spacing:.5px}.mcc-broadcast .bat{flex-direction:column;justify-content:center;padding:7px 15px;gap:4px}.mcc-broadcast .batrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;white-space:nowrap}.mcc-broadcast .batrow .active{font-size:15px}.mcc-broadcast .batrow small{font-size:11px;opacity:.8}.mcc-broadcast .bowl{flex-direction:column;justify-content:center;padding:7px 15px;gap:3px}.mcc-broadcast .bowl .label{font-size:9px;letter-spacing:1px;opacity:.8}.mcc-broadcast .bowl .who{font-size:16px}.mcc-broadcast .bowl .fig{font-size:20px}.mcc-broadcast .rate{flex-direction:column;justify-content:center;gap:5px;padding:7px 15px;text-align:center}.mcc-broadcast .rate .rline{font-size:14px}.mcc-broadcast .rate b{font-size:21px}.mcc-broadcast .balls{position:absolute;left:0;right:0;bottom:0;height:25px;display:flex;align-items:center;gap:4px;padding:2px 10px;background:rgba(0,0,0,.25)}.mcc-broadcast .ball{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:9px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4)}.mcc-broadcast .ball.six{background:#f59e0b;color:#111}.mcc-broadcast .ball.four{background:#22c55e;color:#052e16}.mcc-broadcast .ball.wicket{background:#ef4444}.mcc-broadcast .ball.extra{background:#38bdf8;color:#082f49}.mcc-broadcast .tag{position:absolute;top:5px;right:8px;font-size:8px;letter-spacing:1px;opacity:.8}.mcc-broadcast .slash{font-weight:1000}.mcc-broadcast .need{font-size:10px;opacity:.9}.mcc-broadcast .event{position:absolute;left:50%;top:-42px;transform:translateX(-50%);padding:8px 20px;border-radius:8px;background:#e11d48;color:#fff;font-size:16px;font-weight:1000;letter-spacing:1px;box-shadow:0 5px 20px rgba(0,0,0,.35);z-index:20}
+/* 18 genuinely different panel arrangements */
+.mcc-broadcast.t1{grid-template-columns:18% 16% 31% 20% 15%;border:2px solid #f7d046;border-radius:22px 8px 22px 8px;background:#071d42}.t1 .team{background:linear-gradient(120deg,#082e73,#0b4fa8);border-radius:20px 0 0 6px}.t1 .score{background:#f7f7f5;color:#08152b;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);border:3px solid #f7d046}.t1 .bat{background:linear-gradient(110deg,#073b88,#0c67ca);clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}.t1 .bowl{background:linear-gradient(110deg,#b10f23,#e52a39);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)}.t1 .rate{background:linear-gradient(110deg,#f5b900,#ffe45b);color:#151515;border-radius:0 8px 20px 0}
+.mcc-broadcast.t2{grid-template-columns:23% 23% 26% 15% 13%;border-radius:5px;background:#091b34}.t2 .team{background:linear-gradient(90deg,#111827,#334155);border-left:7px solid #22d3ee}.t2 .score{background:linear-gradient(160deg,#0ea5e9,#0369a1);clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%);}.t2 .bat{background:#f8fafc;color:#0f172a;border-top:6px solid #0ea5e9}.t2 .bowl{background:#111827;border-left:4px solid #ef4444}.t2 .rate{background:#ef4444;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%)}
+.mcc-broadcast.t3{grid-template-columns:15% 18% 30% 22% 15%;border-radius:28px 0 28px 0;background:#21104d}.t3 .team{background:#6d28d9;border-radius:24px 0 0 0}.t3 .score{background:#ec4899;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%)}.t3 .bat{background:linear-gradient(90deg,#4c1d95,#7e22ce);border-top:4px solid #f9a8d4}.t3 .bowl{background:#be123c;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}.t3 .rate{background:#facc15;color:#3b0764;border-radius:0 0 28px 0}
+.mcc-broadcast.t4{grid-template-columns:20% 27% 24% 17% 12%;border-radius:0 25px 0 25px;background:#101b4b}.t4 .team{background:#1e3a8a}.t4 .score{background:#fff;color:#0f172a;border:4px solid #facc15;transform:skewX(-8deg);margin:0 4px}.t4 .bat{background:#312e81;transform:skewX(-8deg)}.t4 .bowl{background:#f97316;color:#fff;transform:skewX(-8deg)}.t4 .rate{background:#facc15;color:#172554;border-radius:0 22px 0 0}
+.mcc-broadcast.t5{grid-template-columns:17% 18% 28% 24% 13%;background:#180b27;border:3px solid #e879f9;border-radius:15px}.t5 .team{background:linear-gradient(135deg,#4a044e,#86198f)}.t5 .score{background:#f43f5e;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}.t5 .bat{background:#581c87}.t5 .bowl{background:#e11d48;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}.t5 .rate{background:#fde047;color:#3b0764;border-radius:0 12px 12px 0}
+.mcc-broadcast.t6{grid-template-columns:25% 15% 26% 20% 14%;border-radius:50px;background:#07172f;border:2px solid #d4af37}.t6 .team{background:#0b2a55;border-radius:45px 0 0 45px}.t6 .score{background:#d4af37;color:#07172f;border-radius:0 30px 30px 0}.t6 .bat{background:#0f2747;border-left:2px solid #d4af37}.t6 .bowl{background:#15395c;border-left:2px solid #d4af37}.t6 .rate{background:#f7f2d2;color:#07172f;border-radius:0 45px 45px 0}
+.mcc-broadcast.t7{grid-template-columns:18% 18% 29% 20% 15%;background:#062b2d;border-radius:10px 30px 10px 30px}.t7 .team{background:#0f766e;border-radius:10px 0 0 30px}.t7 .score{background:#14b8a6;clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%)}.t7 .bat{background:#f8fafc;color:#0f172a}.t7 .bowl{background:#155e75}.t7 .rate{background:#0f766e;border-radius:0 30px 10px 0}
+.mcc-broadcast.t8{grid-template-columns:22% 20% 27% 17% 14%;background:#072b20;border-radius:0 0 24px 24px}.t8 .team{background:#166534}.t8 .score{background:#dc2626;clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%)}.t8 .bat{background:#14532d;border-bottom:5px solid #facc15}.t8 .bowl{background:#991b1b;border-top:5px solid #facc15}.t8 .rate{background:#facc15;color:#14532d;border-radius:0 0 24px 0}
+.mcc-broadcast.t9{grid-template-columns:16% 25% 22% 23% 14%;background:#07152d;border:1px solid #60a5fa;border-radius:0 18px 18px 0}.t9 .team{background:#1d4ed8;border-left:8px solid #93c5fd}.t9 .score{background:#f8fafc;color:#0f172a;border-radius:0 0 18px 0}.t9 .bat{background:#0b3b91}.t9 .bowl{background:#b91c1c;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}.t9 .rate{background:#0ea5e9;border-radius:0 18px 18px 0}
+.mcc-broadcast.t10{grid-template-columns:19% 21% 25% 21% 14%;background:#0f172a;border-radius:18px;border:2px solid #fbbf24}.t10 .team{background:#1e3a8a;border-radius:16px 0 0 16px}.t10 .score{background:linear-gradient(135deg,#e5e7eb,#fff);color:#111827;border:4px solid #94a3b8}.t10 .bat{background:#1e40af;clip-path:polygon(0 0,94% 0,100% 50%,94% 100%,0 100%)}.t10 .bowl{background:#dc2626;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}.t10 .rate{background:#fbbf24;color:#111827;border-radius:0 16px 16px 0}
+.mcc-broadcast.t11{grid-template-columns:14% 22% 30% 20% 14%;background:#082f49;border-radius:4px;border-top:6px solid #22d3ee}.t11 .team{background:#0e7490}.t11 .score{background:#06b6d4;color:#082f49;clip-path:polygon(0 0,90% 0,100% 50%,90% 100%,0 100%)}.t11 .bat{background:#164e63}.t11 .bowl{background:#be123c}.t11 .rate{background:#0f172a;border-right:6px solid #22d3ee}
+.mcc-broadcast.t12{grid-template-columns:21% 19% 23% 24% 13%;background:#172554;border-radius:25px 0 0 25px}.t12 .team{background:#1d4ed8;border-radius:22px 0 0 22px}.t12 .score{background:#38bdf8;color:#082f49;transform:skewX(10deg);margin:0 3px}.t12 .bat{background:#0c4a6e;transform:skewX(10deg)}.t12 .bowl{background:#7f1d1d;transform:skewX(10deg)}.t12 .rate{background:#e0f2fe;color:#0c4a6e;border-radius:0 0 0 22px}
+.mcc-broadcast.t13{grid-template-columns:20% 18% 25% 23% 14%;background:#171717;border-radius:8px;border:3px solid #facc15}.t13 .team{background:#65a30d;color:#172554}.t13 .score{background:#e879f9;color:#3b0764;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}.t13 .bat{background:#1e40af}.t13 .bowl{background:#f8fafc;color:#111827;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}.t13 .rate{background:#facc15;color:#111827;border-radius:0 8px 8px 0}
+.mcc-broadcast.t14{grid-template-columns:23% 27% 20% 17% 13%;background:#052e16;border-radius:30px 5px 30px 5px}.t14 .team{background:#166534;border-radius:26px 0 0 0}.t14 .score{background:#f8fafc;color:#14532d;clip-path:polygon(0 0,90% 0,100% 50%,90% 100%,0 100%)}.t14 .bat{background:#365314}.t14 .bowl{background:#0ea5e9;clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}.t14 .rate{background:#a3e635;color:#14532d;border-radius:0 5px 26px 0}
+.mcc-broadcast.t15{grid-template-columns:16% 22% 29% 18% 15%;background:#111827;border-radius:0 35px 0 35px;border-bottom:5px solid #f59e0b}.t15 .team{background:#f8fafc;color:#111827;border-radius:0 0 0 28px}.t15 .score{background:#1d4ed8;clip-path:polygon(0 0,90% 0,100% 50%,90% 100%,0 100%)}.t15 .bat{background:#0f3b82}.t15 .bowl{background:#f97316}.t15 .rate{background:#f59e0b;color:#111827;border-radius:0 28px 0 0}
+.mcc-broadcast.t16{grid-template-columns:19% 17% 31% 20% 13%;background:#050505;border-radius:12px;border:2px solid #a78bfa;box-shadow:0 0 20px rgba(139,92,246,.35)}.t16 .team{background:linear-gradient(90deg,#111827,#4c1d95);border-left:4px solid #22d3ee}.t16 .score{background:#7c3aed;clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%)}.t16 .bat{background:#111827;border-left:2px solid #a78bfa}.t16 .bowl{background:#9f1239}.t16 .rate{background:#22d3ee;color:#082f49}
+.mcc-broadcast.t17{grid-template-columns:21% 20% 25% 20% 14%;background:#0b1020;border-radius:18px;border:2px solid #fb7185}.t17 .team{background:#111827;border-radius:16px 0 0 16px}.t17 .score{background:linear-gradient(145deg,#f8fafc,#cbd5e1);color:#0f172a;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%)}.t17 .bat{background:#1e293b;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}.t17 .bowl{background:#fb7185;color:#3f0a17}.t17 .rate{background:#fbbf24;color:#111827;border-radius:0 16px 16px 0}
+.mcc-broadcast.t18{grid-template-columns:18% 18% 30% 20% 14%;background:#082f49;border-radius:28px 6px 28px 6px;border:3px solid #fbbf24}.t18 .team{background:linear-gradient(135deg,#052e16,#0f766e);border-radius:24px 0 0 4px}.t18 .score{background:#f8fafc;color:#082f49;border:3px solid #fbbf24;clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}.t18 .bat{background:linear-gradient(90deg,#0f766e,#075985);clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}.t18 .bowl{background:linear-gradient(90deg,#b91c1c,#7f1d1d);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)}.t18 .rate{background:linear-gradient(90deg,#fbbf24,#fde68a);color:#111827;border-radius:0 5px 24px 0}
+.mcc-broadcast .team,.mcc-broadcast .score,.mcc-broadcast .bat,.mcc-broadcast .bowl,.mcc-broadcast .rate{min-height:100%}
+@media(max-width:900px){.mcc-broadcast{--h:96px}.mcc-broadcast .logo{width:54px;height:54px;font-size:17px}.mcc-broadcast .team .name{font-size:15px}.mcc-broadcast .score .big{font-size:29px}.mcc-broadcast .score .sub{font-size:10px}.mcc-broadcast .batrow{font-size:11px}.mcc-broadcast .batrow .active{font-size:12px}.mcc-broadcast .bowl .who{font-size:12px}.mcc-broadcast .bowl .fig{font-size:15px}.mcc-broadcast .rate .rline{font-size:10px}.mcc-broadcast .rate b{font-size:16px}.mcc-broadcast .team{padding:5px 8px;gap:6px}.mcc-broadcast .score,.mcc-broadcast .bat,.mcc-broadcast .bowl,.mcc-broadcast .rate{padding:5px 8px}.mcc-broadcast .balls{height:20px}.mcc-broadcast .ball{width:16px;height:16px;font-size:7px}.mcc-broadcast .tag{display:none}}
+@media(max-width:560px){.mcc-broadcast{--h:82px}.mcc-broadcast .logo{width:42px;height:42px;border-width:2px;font-size:13px}.mcc-broadcast .team .small{display:none}.mcc-broadcast .team .name{font-size:11px}.mcc-broadcast .score .big{font-size:22px}.mcc-broadcast .score .sub{font-size:8px;margin-top:3px}.mcc-broadcast .batrow{font-size:8px;gap:4px}.mcc-broadcast .batrow .active{font-size:9px}.mcc-broadcast .batrow small{font-size:7px}.mcc-broadcast .bowl .label{font-size:6px}.mcc-broadcast .bowl .who{font-size:8px}.mcc-broadcast .bowl .fig{font-size:10px}.mcc-broadcast .rate .rline{font-size:7px}.mcc-broadcast .rate b{font-size:11px}.mcc-broadcast .need{font-size:6px}.mcc-broadcast .team{padding:3px 5px;gap:4px}.mcc-broadcast .score,.mcc-broadcast .bat,.mcc-broadcast .bowl,.mcc-broadcast .rate{padding:3px 5px}.mcc-broadcast .balls{height:16px;padding:1px 4px;gap:2px}.mcc-broadcast .ball{width:13px;height:13px;font-size:6px}}
+/* Preview uses the exact same renderer, only the stage gets a dark mock-video background. */
+.overlay-preview-box .mcc-broadcast-stage{min-height:190px;height:100%;padding:0 0 0;align-items:flex-end}.overlay-preview-box .mcc-broadcast{width:100%;--h:78px}.overlay-preview-box .mcc-broadcast .logo{width:44px;height:44px;font-size:13px}.overlay-preview-box .mcc-broadcast .team .name{font-size:12px}.overlay-preview-box .mcc-broadcast .score .big{font-size:25px}.overlay-preview-box .mcc-broadcast .score .sub{font-size:8px}.overlay-preview-box .mcc-broadcast .batrow{font-size:9px}.overlay-preview-box .mcc-broadcast .bowl .who{font-size:9px}.overlay-preview-box .mcc-broadcast .bowl .fig{font-size:11px}.overlay-preview-box .mcc-broadcast .rate .rline{font-size:8px}.overlay-preview-box .mcc-broadcast .rate b{font-size:13px}
+
+/* Standalone browser-source stage: transparent everywhere except the lower third. */
+.mcc-broadcast-stage{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0 0 10px!important;background:transparent!important;overflow:hidden!important}
+.mcc-broadcast{flex:0 0 auto!important}
+</style></head><body><div id="overlayRoot"><div id="overlayMount"></div></div><script>
+const FIREBASE_DB_URL='https://mcc-score-42325-default-rtdb.asia-southeast1.firebasedatabase.app';
+const LIVE_SYNC_PATH='/live_match_state.json';
+function mccEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));}
+function mccLogoHTML(team){
+  if(team && team.logo && (team.logoType==='image' || String(team.logo).startsWith('data:image'))) return `<img src="${team.logo}" alt="MCC" style="width:100%;height:100%;object-fit:contain;border-radius:50%">`;
+  return 'MCC';
+}
+function mccSnapshotFromState(state){
+  const m=state && (state.activeMatch || (Array.isArray(state.history)&&state.history[0]));
+  if(!m) return {team:'MEGHAUNA',fullTeam:'MEGHAUNA CRICKET CLUB',opp:'OPP',fullOpp:'OPPONENT',logoHTML:'MCC',oppLogoHTML:'',score:'0/0',overs:'0.0',maxOv:'20',b1Name:'Striker',b1Runs:0,b1Balls:0,b2Name:'Non-Striker',b2Runs:0,b2Balls:0,bowlerName:'Bowler',bowlerW:0,bowlerR:0,bowlerOv:'0.0',crr:'0.00',rrr:'0.00',target:'—',need:'—',partnership:'0 (0)',fours:0,sixes:0,balls:['0'],stageText:'LEAGUE MATCH',event:''};
+  const inn=(Array.isArray(m.innings)&&m.innings[m.inningsIndex])||(Array.isArray(m.innings)&&m.innings[0]);
+  if(!inn) return {team:'MEGHAUNA',fullTeam:'MEGHAUNA CRICKET CLUB',opp:'OPP',fullOpp:'OPPONENT',logoHTML:'MCC',oppLogoHTML:'',score:'0/0',overs:'0.0',maxOv:String(m.maxOvers||20),b1Name:'Striker',b1Runs:0,b1Balls:0,b2Name:'Non-Striker',b2Runs:0,b2Balls:0,bowlerName:'Bowler',bowlerW:0,bowlerR:0,bowlerOv:'0.0',crr:'0.00',rrr:'0.00',target:'—',need:'—',partnership:'0 (0)',fours:0,sixes:0,balls:['0'],stageText:(m.stage||'LEAGUE MATCH').toUpperCase(),event:''};
+  const teams=Array.isArray(state.teams)?state.teams:[]; const teamObj=teams.find(t=>t.id===inn.batTeamId); const oppObj=teams.find(t=>t.id===inn.bowlTeamId);
+  const b1=(inn.batters&&inn.batters[inn.striker])||{name:'Striker',runs:0,balls:0,fours:0,sixes:0};
+  const b2=(inn.batters&&inn.batters[inn.nonStriker])||{name:'Non-Striker',runs:0,balls:0,fours:0,sixes:0};
+  const bw=(inn.bowlers&&inn.bowlers[inn.currentBowler])||{name:'Bowler',wickets:0,runs:0,balls:0};
+  const legal=Number(inn.legalBalls)||0, runs=Number(inn.runs)||0, maxOv=Number(m.maxOvers)||20;
+  const crrVal=legal?runs/(legal/6):0; const crr=crrVal.toFixed(2);
+  let rrr='0.00',target='—',need='—';
+  if(Number(m.inningsIndex)===1 && Array.isArray(m.innings) && m.innings[0]){target=String((Number(m.innings[0].runs)||0)+1); const n=Math.max(0,Number(target)-runs); const rem=Math.max(0,maxOv*6-legal); need=`${n} off ${rem}`; rrr=rem?((n/rem)*6).toFixed(2):'0.00';}
+  let fours=0,sixes=0;if(inn.batters) Object.values(inn.batters).forEach(x=>{fours+=Number(x.fours)||0;sixes+=Number(x.sixes)||0});
+  const part=(inn.partnerships&&inn.partnerships[inn.partnerships.length-1])||{runs,balls:legal};
+  return {team:String(inn.batTeamName||teamObj?.name||'MEGHAUNA').slice(0,12).toUpperCase(),fullTeam:String(inn.batTeamName||teamObj?.name||'MEGHAUNA CRICKET CLUB').toUpperCase(),opp:String(inn.bowlTeamName||oppObj?.name||'OPPONENT').slice(0,12).toUpperCase(),fullOpp:String(inn.bowlTeamName||oppObj?.name||'OPPONENT').toUpperCase(),logoHTML:mccLogoHTML(teamObj),oppLogoHTML:mccLogoHTML(oppObj),score:`${runs}/${Number(inn.wickets)||0}`,overs:`${Math.floor(legal/6)}.${legal%6}`,maxOv:String(maxOv),b1Name:b1.name||'Striker',b1Runs:Number(b1.runs)||0,b1Balls:Number(b1.balls)||0,b2Name:b2.name||'Non-Striker',b2Runs:Number(b2.runs)||0,b2Balls:Number(b2.balls)||0,bowlerName:bw.name||'Bowler',bowlerW:Number(bw.wickets)||0,bowlerR:Number(bw.runs)||0,bowlerOv:`${Math.floor((Number(bw.balls)||0)/6)}.${(Number(bw.balls)||0)%6}`,crr,rrr,target,need,partnership:`${Number(part.runs)||0} (${Number(part.balls)||0})`,fours,sixes,balls:Array.isArray(inn.thisOver)?inn.thisOver.slice(-6).map(x=>String(x.label||x.result||'0')):[],stageText:String(m.stage||'LEAGUE MATCH').toUpperCase(),event:''};
+}
+function mccBallClass(x){const s=String(x).toLowerCase();return s.includes('w')?'wicket':s==='4'?'four':s==='6'?'six':(s.includes('wd')||s.includes('nb')||s.includes('lb')||s.includes('b'))?'extra':''}
+function mccBalls(d){const a=d.balls&&d.balls.length?d.balls:['0'];return a.map(x=>`<span class="ball ${mccBallClass(x)}">${mccEsc(x)}</span>`).join('')}
+function mccBuildOverlay(themeId,d,banner=''){
+  const id=Math.max(1,Math.min(18,Number(themeId)||1));
+  const bat=`<div class="batrow"><span class="active">▶ ${mccEsc(d.b1Name)}</span><span><b>${d.b1Runs}</b> <small>(${d.b1Balls})</small></span></div><div class="batrow"><span>　${mccEsc(d.b2Name)}</span><span><b>${d.b2Runs}</b> <small>(${d.b2Balls})</small></span></div>`;
+  const bowl=`<div class="label">BOWLER</div><div class="who">${mccEsc(d.bowlerName)}</div><div class="fig">${d.bowlerW}/${d.bowlerR} <small>(${d.bowlerOv})</small></div>`;
+  const team=`<div class="team seg"><div class="logo">${d.logoHTML}</div><div><div class="small">${mccEsc(d.stageText)}</div><div class="name">${mccEsc(d.team)}</div></div></div>`;
+  const score=`<div class="score seg"><div class="big">${mccEsc(d.score)}</div><div class="sub">${mccEsc(d.overs)} OVERS / ${mccEsc(d.maxOv)}</div></div>`;
+  const batSeg=`<div class="bat seg">${bat}</div>`;
+  const bowlSeg=`<div class="bowl seg">${bowl}<div class="balls">${mccBalls(d)}</div></div>`;
+  const rate=`<div class="rate seg"><div class="rline">CRR <b>${mccEsc(d.crr)}</b></div><div class="rline">RRR <b>${mccEsc(d.rrr)}</b></div><div class="need">TARGET ${mccEsc(d.target)} · ${mccEsc(d.need)}</div></div>`;
+  return `<div class="mcc-broadcast t${id}">${team}${score}${batSeg}${bowlSeg}${rate}${banner?`<div class="event">${mccEsc(banner)}</div>`:''}</div>`;
+}
+function mccRenderInto(mountId,themeId,banner=''){
+  const mount=document.getElementById(mountId); if(!mount)return;
+  const d=mccSnapshotFromState(appState); mount.className='ov-wrap';
+  mount.innerHTML=`<div class="mcc-broadcast-stage">${mccBuildOverlay(themeId,d,banner)}</div>`;
+  mount.style.display='block';mount.style.visibility='visible';mount.style.opacity='1';
+}
+/* Override old renderer so preview and internal live mount are identical. */
+function renderOverlayHTML(mountId,themeId,bannerText){mccRenderInto(mountId,themeId,bannerText||'');}
+function initOverlayStudio(){
+  const sel=document.getElementById('studioThemeSelect'); if(sel) sel.innerHTML=MCC_OVERLAY_THEMES.map(t=>`<option value="${t.id}" ${t.id===selectedStudioTheme?'selected':''}>${t.name}</option>`).join('');
+  updateOverlayUrlBox();mccRenderInto('studioPreviewMount',selectedStudioTheme,'');
+}
+function selectStudioTheme(val){selectedStudioTheme=Number(val)||1;updateOverlayUrlBox();mccRenderInto('studioPreviewMount',selectedStudioTheme,'');}
+function updateOverlayUrlBox(){const el=document.getElementById('overlayShareUrl');if(el)el.value=`${new URL('overlay.html',window.location.href).href}?theme=${selectedStudioTheme}&bg=transparent&clean=1&v=2`;}
+function launchFullscreenOverlay(){window.open(`${new URL('overlay.html',window.location.href).href}?theme=${selectedStudioTheme}&bg=transparent&clean=1&v=2`,'_blank');}
+function changeOverlayTheme(val){selectedStudioTheme=Number(val)||1;mccRenderInto('ovLiveMount',selectedStudioTheme,'');}
+function changeOverlayBg(bg){document.body.style.background=bg==='green'?'#00b140':bg==='blue'?'#0047bb':'transparent';}
+/* Make the existing quick-theme selector use the same 18 structures. */
+window.addEventListener('load',()=>{
+  if(new URLSearchParams(location.search).get('mode')==='overlay'){
+    const p=new URLSearchParams(location.search);selectedStudioTheme=Number(p.get('theme'))||1;changeOverlayBg(p.get('bg')||'transparent');
+    const bar=document.getElementById('ovFloatingBar');if(p.get('clean')==='1'&&bar)bar.classList.add('hidden');
+    const q=document.getElementById('ovQuickTheme');if(q)q.innerHTML=MCC_OVERLAY_THEMES.map(t=>`<option value="${t.id}" ${t.id===selectedStudioTheme?'selected':''}>${t.name}</option>`).join('');
+    mccRenderInto('ovLiveMount',selectedStudioTheme,'');
+    startMccOverlayFirebase();
+  }
+});
+
+let selectedStudioTheme=Math.max(1,Math.min(18,Number(new URLSearchParams(location.search).get('theme'))||1));
+let appState={activeMatch:null,teams:[]};
+function renderStandalone(){
+  const mount=document.getElementById('overlayMount');
+  if(!mount)return;
+  const d=mccSnapshotFromState(appState);
+  mount.innerHTML='<div class="mcc-broadcast-stage"><div class="mcc-broadcast t'+selectedStudioTheme+'">'+
+    '<div class="team seg"><div class="logo">'+d.logoHTML+'</div><div><div class="small">'+mccEsc(d.stageText)+'</div><div class="name">'+mccEsc(d.team)+'</div></div></div>'+
+    '<div class="score seg"><div class="big">'+mccEsc(d.score)+'</div><div class="sub">'+mccEsc(d.overs)+' OVERS / '+mccEsc(d.maxOv)+'</div></div>'+
+    '<div class="bat seg"><div class="batrow"><span class="active">▶ '+mccEsc(d.b1Name)+'</span><span><b>'+d.b1Runs+'</b> <small>('+d.b1Balls+')</small></span></div><div class="batrow"><span>　'+mccEsc(d.b2Name)+'</span><span><b>'+d.b2Runs+'</b> <small>('+d.b2Balls+')</small></span></div></div>'+
+    '<div class="bowl seg"><div class="label">BOWLER</div><div class="who">'+mccEsc(d.bowlerName)+'</div><div class="fig">'+d.bowlerW+'/'+d.bowlerR+' <small>('+d.bowlerOv+')</small></div><div class="balls">'+mccBalls(d)+'</div></div>'+
+    '<div class="rate seg"><div class="rline">CRR <b>'+mccEsc(d.crr)+'</b></div><div class="rline">RRR <b>'+mccEsc(d.rrr)+'</b></div><div class="need">TARGET '+mccEsc(d.target)+' · '+mccEsc(d.need)+'</div></div>'+
+    '</div></div>';
+}
+async function pullLive(){
+  try{
+    const r=await fetch(FIREBASE_DB_URL+LIVE_SYNC_PATH+'?v='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return;
+    const p=await r.json();
+    if(p&&p.state){appState=p.state;renderStandalone();}
+  }catch(e){/* keep current render */}
+}
+window.addEventListener('load',()=>{
+  document.documentElement.style.background='transparent';
+  document.body.style.background='transparent';
+  renderStandalone();
+  pullLive();
+  setInterval(pullLive,1200);
+});
+
+</script></body></html>
